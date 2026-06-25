@@ -1,0 +1,67 @@
+Now I have a complete understanding of the project. Here's my plan:
+
+1. **Create `src/data/loader.py`** - The `load_mnist_data` function referenced by `train.py` but missing
+2. **Create `src/data/__init__.py`** - Package init
+3. **Create `src/models/svm_classifier.py`** - PCA + RBF SVM model
+4. **Update `src/models/__init__.py`** - Export new SVM model
+5. **Update `train.py`** - Unified entry supporting both RandomForest and PCA+SVM
+6. **Update `configs/config.yaml`** - Add PCA+SVM config
+7. **Create `run_log/run.sh`** - Shell commands
+
+Let me startNow creating all the filesNow updating the remaining files
+
+Now updating requirements.txt to add `pyyaml` (needed by the config loader) and creating run.sh
+
+Let me verify the final file structure and set executable permission on run.sh
+
+All files are in place. Let me do a final verification by reading back the key files to ensure correctness所有修改已完成。以下是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 新增文件 (3个)
+
+| 文件 | 说明 |
+|------|------|
+| **`src/data/__init__.py`** | 数据加载模块包初始化，导出 `load_mnist_data` |
+| **`src/data/loader.py`** | 数据加载器：读取 train.csv / val.csv，特征-标签分离，像素归一化 |
+| **`src/models/svm_classifier.py`** | **核心改进**：PCA降维 + RBF核SVM分类器，通过 `sklearn.pipeline.Pipeline` 将 PCA(95%方差) 和 SVC(C=10, gamma='scale') 组合 |
+| **`run_log/run.sh`** | 后续执行脚本（安装依赖→训练→评估），支持 `pca_svm` / `rf` / `all` 三种模式 |
+
+### 修改文件 (4个)
+
+| 文件 | 变更内容 |
+|------|----------|
+| **`train.py`** | 重写为统一入口：支持 `--model` 参数 (`random_forest`/`pca_svm`)，集成 YAML 配置加载，保持向后兼容 |
+| **`src/models/__init__.py`** | 新增导出 `PCASVMClassifier` |
+| **`configs/config.yaml`** | 默认模型改为 `pca_svm`，添加 PCA/SVM 参数配置 |
+| **`requirements.txt`** | 新增 `pyyaml>=5.4.0` 依赖 |
+
+### 方案核心技术栈
+
+```
+PCA(n_components=0.95) → SVC(kernel='rbf', C=10, gamma='scale')
+    ↓                           ↓
+保留95%方差(784 → ~50-200维)    RBF核SVM分类器
+```
+
+### 后续执行方案 (`run_log/run.sh`)
+
+使用绝对路径，已内置以下命令流程：
+
+```bash
+# 完整流程（安装依赖 + 训练 PCA+SVM）
+bash run_log/run.sh
+
+# 单独训练 PCA+SVM
+bash run_log/run.sh train
+
+# Baseline 对比（Random Forest）
+bash run_log/run.sh rf
+
+# 训练所有模型对比
+bash run_log/run.sh all
+```
+
+所有命令均基于项目根目录的绝对路径，无需切换目录即可执行。

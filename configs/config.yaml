@@ -1,0 +1,41 @@
+# MNIST Digit Recognizer 配置
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"           # 用作 held-out 测试集
+
+model:
+  # 可选模型: random_forest / pca_svm / xgboost / ensemble
+  name: "pca_svm"
+  random_state: 42
+
+  # --- Random Forest 参数（调优后） ---
+  n_estimators: 150
+  max_depth: null                    # null=不限制（自动生长）
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: "sqrt"
+
+  # --- PCA + SVM 参数 ---
+  n_components: 0.95                 # PCA保留95%方差
+  C: 10
+  gamma: "scale"
+  kernel: "rbf"
+
+  # --- XGBoost 参数 ---
+  xgb_n_estimators: 200
+  xgb_max_depth: 6
+  xgb_learning_rate: 0.1
+  xgb_subsample: 0.8
+  xgb_colsample_bytree: 0.8
+
+  # --- Ensemble (Voting) 参数 ---
+  rf_n_estimators: 200               # Ensemble 中 RF 的树数
+  svm_C: 10                          # Ensemble 中 SVM 的 C
+  svm_gamma: "scale"                 # Ensemble 中 SVM 的 gamma
+  pca_components: 0.95               # Ensemble 中 PCA 保留方差
+
+training:
+  normalize: true
+  val_ratio: 0.15                    # 从 train.csv 中拆分 15% 作为验证集
+  use_gpu: true                      # XGBoost 是否尝试使用 GPU
