@@ -1,0 +1,28 @@
+# MNIST Digit Recognizer 配置
+# 改进方案：HOG 特征工程 + PCA 降维 + LightGBM 梯度提升模型（优化版）
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "hog_pca_lgb_optimized"
+  # ---- HOG 参数 ----
+  hog_orientations: 9
+  hog_pixels_per_cell: [4, 4]
+  hog_cells_per_block: [2, 2]
+  # ---- PCA 参数 ----
+  pca_components: 200          # 提升维度以保留更多信息
+  # ---- LightGBM 参数 ----
+  lgb_n_estimators: 500
+  lgb_learning_rate: 0.05
+  lgb_num_leaves: 47
+  lgb_subsample: 0.8
+  lgb_colsample_bytree: 0.8
+  lgb_min_child_samples: 20
+  lgb_reg_alpha: 0.1
+  lgb_reg_lambda: 0.1
+  random_state: 42
+
+training:
+  normalize: true
