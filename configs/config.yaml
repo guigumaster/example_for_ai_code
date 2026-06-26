@@ -1,0 +1,30 @@
+# MNIST Digit Recognizer 配置
+# 支持两种模型: random_forest (baseline) / cnn (改进方案)
+
+model:
+  name: "cnn"               # cnn | random_forest
+  random_forest:
+    n_estimators: 100
+    random_state: 42
+  cnn:
+    epochs: 20
+    batch_size: 128
+    lr: 0.001
+    weight_decay: 0.0001
+    # GPU 优化选项
+    use_amp: true            # 自动混合精度训练（NVIDIA Tensor Cores）
+    use_compile: true        # torch.compile 模型编译优化
+    gradient_clip: 5.0       # 梯度裁剪阈值
+    early_stopping_patience: 5  # 早停耐心值
+    # 数据增强
+    use_augmentation: true   # 训练集数据增强（随机仿射变换）
+    num_workers: 4          # DataLoader 并行加载线程数
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+  normalize: true
+
+training:
+  device: "auto"            # auto | cuda | cpu | mps
+  seed: 42
