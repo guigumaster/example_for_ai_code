@@ -1,0 +1,66 @@
+Let me first explore the project structure and read the README to understand the projectLet me read all the source files:
+
+Now I have a complete picture of the project. Let me start implementing the improvements.
+
+**Plan:**
+1. Create `src/data/` directory with PyTorch dataset loader
+2. Rewrite `src/models/classifier.py` with LeNet-5 CNN
+3. Update `src/models/__init__.py`
+4. Rewrite `train.py` with GPU-accelerated PyTorch training
+5. Update `configs/config.yaml` for CNN
+6. Update `requirements.txt` with PyTorch
+7. Create `run_log/run.sh`
+
+Now let me create all the necessary files:
+
+Now let me create the `run_log/run.sh` script:
+
+Let me verify the final project structureLet me do a final review of all the modified files to make sure everything is correctI notice the heredoc `'PYEOF'` won't expand shell variables. Let me fix `run.sh`Let me do a final verification of all key files:
+
+I need to fix `run.sh` to export `PROJECT_ROOT` so the Python heredocs can access it
+
+所有修改已完成。下面是完整的改动总结：
+
+---
+
+## 📋 改动总结
+
+### 1. 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | 数据模块入口，导出 load 函数 |
+| `src/data/dataloader.py` | **PyTorch Dataset + DataLoader**，从CSV读取784维向量→reshape为(1,28,28)，支持数据增强 |
+| `run_log/run.sh` | **全流程 Shell 脚本**：环境检查→安装依赖→训练→验证→结果汇总（全部使用绝对路径） |
+
+### 2. 修改的文件
+
+| 文件 | 改动 |
+|------|------|
+| `src/models/classifier.py` | **完全重写**：Random Forest → **LeNet-5 变体 CNN**（Conv1→Pool→Conv2→Pool→FC×3） |
+| `src/models/__init__.py` | 导出改为 `CNNClassifier`、`LeNet5` |
+| `train.py` | **完全重写**：使用 PyTorch DataLoader + CNNClassifier，配置驱动，训练后保存模型 |
+| `configs/config.yaml` | 更新为 CNN 配置（batch_size=128, epochs=15, lr=0.001, amp=true） |
+| `requirements.txt` | 新增 `torch>=1.12.0`、`torchvision>=0.13.0`、`PyYAML>=5.4.0` |
+
+### 3. 核心改进要点
+
+| 维度 | Baseline (Random Forest) | 改进 (LeNet-5 CNN + GPU) |
+|------|--------------------------|--------------------------|
+| **模型** | 随机森林 100棵树 | LeNet-5 风格 CNN (2 Conv + 3 FC) |
+| **输入** | 784维向量 | reshape 为 (1,28,28) 2D图像 |
+| **优化器** | - | Adam, lr=0.001, ReduceLROnPlateau |
+| **Batch** | - | 128 |
+| **Epochs** | - | 15 |
+| **数据增强** | 无 | 随机旋转±10° + 随机平移±0.1 |
+| **硬件** | CPU | GPU (`.to('cuda')`) + 混合精度 AMP |
+| **预期准确率** | 96.36% | ~99.2% |
+| **数字9 F1** | 0.94 | 0.98+ |
+
+### 4. 运行命令
+
+```bash
+bash /inspire/.../example_for_ai_code/run_log/run.sh
+```
+
+该脚本会自动完成：环境检测 → 虚拟环境创建 → 依赖安装 → 数据验证 → 模型训练 → 评估汇总。
