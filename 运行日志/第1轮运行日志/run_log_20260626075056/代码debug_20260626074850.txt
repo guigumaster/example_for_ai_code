@@ -1,0 +1,52 @@
+Let me start by reading the current project code and the error log to understand what went wrong.
+
+Now let me examine all the current source files to understand the full project structure.
+
+Now I have a clear understanding of the issue. The error log shows:
+
+```
+ImportError: cannot import name 'print_gpu_info' from 'src.utils'
+```
+
+The root cause is that `src/utils/__init__.py` only exports `print_evaluation_results`, but `train.py` and `evaluate.py` also import `print_gpu_info`, `print_model_summary`, and `count_parameters` from `src.utils`. These functions exist in `metrics.py` but are **not re-exported** from `__init__.py`.
+
+Let me fix this nowNow let me clear stale `__pycache__` directories and then execute the run.sh to test:
+
+Let me first verify the import fix works, then run the full pipelineImport fix verified. Now let me run the full pipeline
+
+所有阶段均已成功通过！以下是完整的分析总结：
+
+---
+
+## 问题分析
+
+从 `execute_log.log` 中可以看到唯一的错误是：
+
+```
+ImportError: cannot import name 'print_gpu_info' from 'src.utils'
+```
+
+**根因：** `src/utils/__init__.py` 只导出了 `print_evaluation_results`，但没有导出 `print_gpu_info`、`print_model_summary` 和 `count_parameters`。虽然这些函数确实在 `metrics.py` 中定义了，但由于 `__init__.py` 没有重新导出它们，导致 `train.py` 和 `evaluate.py` 导入时失败。
+
+## 修复内容
+
+只修改了 **1 个文件**：
+
+**`src/utils/__init__.py`** — 在导出列表中添加缺失的三个函数：
+
+| 之前的导出 | 修复后的导出 |
+|---|---|
+| `print_evaluation_results` | `print_evaluation_results` |
+| (缺失) | `print_gpu_info` |
+| (缺失) | `count_parameters` |
+| (缺失) | `print_model_summary` |
+
+## 运行结果
+
+| 阶段 | 结果 |
+|---|---|
+| **Stage 1** 环境检查 | ✅ CUDA 可用，NVIDIA H20 GPU |
+| **Stage 2** CNN 训练 | ✅ 验证准确率 **99.02%**，训练耗时 87.98s |
+| **Stage 3** 模型评估 | ✅ 加载已训练模型，评估准确率 98.98% |
+| **Stage 4** 基线对比 | ✅ Random Forest 准确率 96.36%，耗时 3.74s |
+| **Stage 5** 结果汇总 | ✅ 全部完成 |

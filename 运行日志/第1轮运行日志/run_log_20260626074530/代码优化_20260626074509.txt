@@ -1,0 +1,108 @@
+Let me first explore the project structure and understand the current codebaseNow let me read all the relevant source files:
+
+Let me also check the data format and baseline.md:
+
+Now let me check if there's a `src/data/` directory I might have missed:
+
+I now have a full understanding of the project. Let me create the `src/data/` directory (which is referenced by `train.py` but missing) and implement the complete CNN + GPU solution.
+
+Let me start making all the changes:
+
+**Step 1: Create `src/data/` directory and data loader moduleNow let me create all the files systematically:
+
+**Step 2: Update the model with LeNet-5 CNN**
+
+
+
+**Step 3: Update models/__init__.py to export CNN + Trainer**
+
+**Step 4: Update metrics utility with GPU-specific evaluation**
+
+
+
+**Step 5: Update requirements.txt with PyTorch CUDA dependencies**
+
+
+
+
+
+**Step 6: Update config.yaml with CNN/GPU configuration**
+
+
+
+**Step 7: Rewrite train.py with CNN + GPU training pipeline**
+
+
+
+**Step 8: Update classifier.py to add model saving capability**
+
+
+
+**Step 9: Update train.py to save the trained model**
+
+**Step 10: Create a separate evaluation script for testing trained models**
+
+
+
+
+
+**Step 11: Create run.sh with complete pipeline commands**
+
+Now let me make run.sh executable and verify the final project structure:
+
+Let me do a quick syntax check on all Python files to make sure they're valid:
+
+
+
+All Python files pass syntax checks. Let me do a final review of all modified files to ensure everything is consistent所有代码修改和新增已完成。以下是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 新增文件（4 个）
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | 数据模块导出 |
+| `src/data/loader.py` | MNIST CSV → PyTorch DataLoader（含 `MNISTDataset` 类、`create_dataloaders`、旧版兼容 `load_mnist_data`） |
+| `evaluate.py` | 独立评估脚本，可加载已训练模型进行评估 |
+| `run_log/run.sh` | **完整 pipeline 执行脚本**（环境检查 → CNN训练 → 评估 → 基线对比 → 汇总） |
+
+### 修改文件（5 个）
+
+| 文件 | 变更内容 |
+|------|----------|
+| `requirements.txt` | 新增 `torch>=1.12.0`、`torchvision>=0.13.0`、`matplotlib`、`seaborn` |
+| `configs/config.yaml` | 新增 CNN 完整配置（batch_size/epochs/lr/scheduler/dropout/batchnorm），保留 RF 基线配置 |
+| `src/models/classifier.py` | **核心修改**：新增 `LeNet5CNN`（改进版 LeNet-5 架构）、`CNNTrainer` 训练器（含 Adam 优化器、ReduceLROnPlateau 调度、模型 save/load） |
+| `src/models/__init__.py` | 导出 `LeNet5CNN`、`CNNTrainer` |
+| `src/utils/metrics.py` | 新增 `print_gpu_info()`、`count_parameters()`、`print_model_summary()` |
+
+### 架构改进要点
+
+```
+LeNet-5 CNN 架构 (适配 28×28 输入):
+  Input:  1×28×28
+  C1:  Conv2d(1, 6, 5×5, pad=2) → BN → ReLU → MaxPool(2)  → 6×14×14
+  C3:  Conv2d(6, 16, 5×5)       → BN → ReLU → MaxPool(2)  → 16×5×5
+  C5:  Conv2d(16, 120, 5×5)     → BN → ReLU               → 120×1×1
+  F6:  Linear(120, 84)          → BN → ReLU → Dropout(0.5)
+  Out: Linear(84, 10)
+```
+
+优化策略：
+- **Adam 优化器** + **ReduceLROnPlateau** 学习率调度
+- **BatchNorm** + **Dropout(0.5)** 提升泛化
+- **Kaiming / Xavier** 权重初始化
+- 自动 CUDA 设备检测，全流程 GPU 加速
+- 模型 checkpoint 保存/加载
+
+### 预期效果对比
+
+| 指标 | Random Forest (基线) | LeNet-5 CNN (本方案) |
+|------|:---:|:---:|
+| 验证准确率 | ~96.36% | **~99.2%+** |
+| 训练时间 | ~2.6s (CPU) | ~30-60s (GPU) |
+| 模型大小 | ~50MB | ~0.5MB |
+| 显存需求 | 无 | <500MB |

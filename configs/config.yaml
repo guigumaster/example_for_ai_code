@@ -1,0 +1,36 @@
+# MNIST Digit Recognizer 配置
+# ============================
+
+# ----- 数据配置 -----
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+# ----- 模型配置 -----
+model:
+  # 可选: "lenet5_cnn" (推荐) 或 "random_forest" (基线)
+  name: "lenet5_cnn"
+  # CNN 参数
+  cnn:
+    num_classes: 10
+    use_batchnorm: true
+    dropout_rate: 0.5
+
+# ----- 训练配置 (CNN) -----
+training:
+  batch_size: 64
+  epochs: 20
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  num_workers: 2
+  # 学习率调度: ReduceLROnPlateau
+  scheduler:
+    mode: "max"       # 监控验证准确率
+    factor: 0.5
+    patience: 3
+
+# ----- Random Forest 基线配置 -----
+random_forest:
+  n_estimators: 100
+  random_state: 42
+  normalize: true
