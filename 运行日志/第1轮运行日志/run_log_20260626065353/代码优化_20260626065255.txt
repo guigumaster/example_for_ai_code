@@ -1,0 +1,77 @@
+Let me start by examining the project structure and understanding the codebaseNow I have a thorough understanding of the project. Let me implement the LeNet-5 CNN with GPU acceleration. I need to:
+
+1. Create `src/data/__init__.py` (missing but required by train.py)
+2. Create `src/models/lenet5.py` with LeNet-5 CNN
+3. Update `train.py` to use PyTorch LeNet-5 with GPU
+4. Update `src/models/__init__.py`
+5. Update `configs/config.yaml`
+6. Update `requirements.txt`
+7. Create `run_log/run.sh`
+
+Let me startNow let me update the remaining files:
+
+Now let me create the `run_log` directory and the `run.sh` fileLet me verify the final project structureLet me do a final review of all modified/created files to confirm consistency所有修改和新增已完成。以下是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 📁 新增文件 (3个)
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | **数据加载模块** — 从 CSV 读取 MNIST 数据并归一化 |
+| `src/models/lenet5.py` | **LeNet-5 CNN 模型** — PyTorch 实现，支持 GPU 自动加速 |
+| `run_log/run.sh` | **一键执行脚本** — 环境检查→训练→验证→测试全流程 |
+
+### ✏️ 修改文件 (4个)
+
+| 文件 | 变更内容 |
+|------|----------|
+| `train.py` | 替换为 PyTorch CNN 训练流程，增加模型保存逻辑 |
+| `src/models/__init__.py` | 导出 `PyTorchCNNModel` 和 `LeNet5` |
+| `configs/config.yaml` | 配置更新为 LeNet-5 CNN 参数 |
+| `requirements.txt` | 新增 `torch>=1.13.0` 依赖 |
+
+### 🏗️ LeNet-5 网络架构
+
+```
+输入: (N, 1, 28, 28)     # MNIST 灰度图
+  ↓
+Conv1: 6@5×5, padding=2 → 6@28×28  + tanh
+  ↓
+AvgPool: 2×2 → 6@14×14
+  ↓
+Conv2: 16@5×5 → 16@10×10  + tanh
+  ↓
+AvgPool: 2×2 → 16@5×5
+  ↓
+Conv3: 120@5×5 → 120@1×1  + tanh
+  ↓
+Flatten → 120
+  ↓
+FC1: 84  + tanh
+  ↓
+FC2: 10  (logits, CrossEntropyLoss)
+```
+
+### 🚀 关键改进
+
+1. **CNN 替代随机森林** — 利用 28×28 图像的空间结构信息
+2. **GPU 自动加速** — 检测 CUDA，自动使用 `cuda` 设备
+3. **Adam 优化器** — 学习率 1e-3，训练 20 个 epoch
+4. **模型持久化** — 权重保存为 `output/models/lenet5_mnist.pth`
+5. **验证集监控** — 每个 epoch 输出损失和验证准确率
+
+### ▶️ 执行方式
+
+```bash
+bash run_log/run.sh
+```
+
+该脚本会自动：
+1. 检查 Python/PyTorch/CUDA 环境
+2. 安装依赖
+3. 训练 LeNet-5（日志输出到 `run_log/`）
+4. 加载保存的模型权重进行验证
+5. 如存在 `data/test.csv` 则生成提交文件 `output/submission.csv`
