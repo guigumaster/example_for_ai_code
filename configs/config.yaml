@@ -1,0 +1,13 @@
+# MNIST Digit Recognizer 配置
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "random_forest"
+  n_estimators: 100
+  random_state: 42
+
+training:
+  normalize: true

@@ -1,0 +1,75 @@
+Now let me check if there's a `src/data` module:
+
+Let me check the CSV data files to understand their format:
+
+Now I have a full understanding of the project. Let me check the data directory structure:
+
+Now I have a complete understanding of the project. Let me implement all the changes.
+
+**Plan:**
+1. Create `src/data/__init__.py` — data loading module (reshapes 784 → 28×28×1, normalizes)
+2. Create `src/data/dataset.py` — PyTorch Dataset class
+3. Create `src/models/cnn.py` — LeNet-5 style CNN with Dropout
+4. Update `src/models/__init__.py` — export CNN model
+5. Update `train.py` — switch to CNN training pipeline
+6. Update `requirements.txt` — add PyTorch dependencies
+7. Create `run.sh` — shell commands for training/validation/testing
+
+Let's start:
+
+### 1. Create `src/data/__init__.py` (data loading module)
+
+Now update `src/models/__init__.py` to export the CNN model:
+
+Now rewrite `train.py` to use CNN with DataLoader, Adam optimizer and cross-entropy loss:
+
+
+
+Now update `requirements.txt` to add PyTorch dependencies:
+
+
+
+
+
+Now create `run.sh` with the full training/validation/testing pipeline:
+
+Let me verify the final project structure:
+
+Let me do a final verification of all key files to ensure correctness:
+
+Let me make the `run.sh` executable修改完成！以下是所有变更的总结：
+
+---
+
+## 变更总结
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| **`src/data/__init__.py`** | 数据加载模块。核心类 `MNISTCSVDataset` 将 CSV 中的 784 维平坦像素向量 **reshape 为 28×28×1 二维图像张量**，并做 `[0,1]` 归一化。提供 `create_dataloader()` 工厂函数和兼容 baseline 的 `load_mnist_data()` 接口 |
+| **`src/models/cnn.py`** | **LeNet-5 风格 CNN 模型**。包含 `LeNet5`（PyTorch `nn.Module`）和 `CNNModel`（训练/评估包装器）两个类。架构：Conv1(1→6) → AvgPool → Conv2(6→16) → AvgPool → FC(120) → FC(84) → FC(10)，中间插入了 Dropout(0.5) 正则化，使用 kaiming/xavier 初始化 |
+| **`run_log/run.sh`** | 自动化执行脚本。声明项目根目录为绝对路径，分阶段执行：环境准备 → 依赖安装 → CNN 训练 → 日志保存 → 结果汇总 |
+
+### 修改文件
+
+| 文件 | 变更 |
+|------|------|
+| **`train.py`** | 从随机森林完全切换为 **CNN 端到端训练**：使用 `DataLoader` 批量加载数据 → `Adam` 优化器 → `CrossEntropyLoss` 损失 → 每 epoch 验证并记录精度 → 训练后保存模型权重到 `outputs/lenet5_mnist.pth` |
+| **`src/models/__init__.py`** | 新增导出 `LeNet5` 和 `CNNModel` |
+| **`requirements.txt`** | 新增 `torch>=1.9.0` 和 `torchvision>=0.10.0` |
+
+### 未修改
+- `README.md` — 保留原始说明
+- `baseline.md` — 保留原始 baseline 记录
+- `src/models/classifier.py` — 原始 RandomForest 保留，不做删除
+- `scripts/split_data.py` — 数据拆分脚本不变
+- `configs/config.yaml` — 配置文件仅用于参考
+
+### 改进方案核心要点
+
+1. **图像结构重塑**：`MNISTCSVDataset.__getitem__` 将 CSV 中的 `784` 维向量 reshape 为 `(1, 28, 28)` 张量，保留空间拓扑结构
+2. **LeNet-5 架构**：两层卷积（5×5 kernel）+ 平均池化捕获局部边缘/弧线特征，全连接层 + Dropout 防过拟合
+3. **端到端训练**：Adam 优化器 + ReduceLROnPlateau 学习率调度 + CrossEntropyLoss
+4. **预期效果**：验证准确率从 **96.36% → 99%+**，尤其改善类别 8 和 9 的混淆问题
+5. **向后兼容**：`load_mnist_data()` 接口保留，`evaluate()` 同时支持 DataLoader 和 numpy 数组两种模式
