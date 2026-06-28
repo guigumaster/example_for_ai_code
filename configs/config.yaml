@@ -1,0 +1,26 @@
+# MNIST Digit Recognizer 配置
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+# ===== 随机森林 Baseline（保留） =====
+rf:
+  name: "random_forest"
+  n_estimators: 100
+  random_state: 42
+
+# ===== 轻量级 CNN（改进方案） =====
+cnn:
+  name: "lightweight_cnn"
+  num_classes: 10
+  learning_rate: 0.001
+  batch_size: 128
+  epochs: 15
+  num_workers: 2
+  augment_train: true
+
+training:
+  normalize: true
+  # 可选模型: "random_forest" (baseline) 或 "cnn" (改进)
+  model_type: "cnn"

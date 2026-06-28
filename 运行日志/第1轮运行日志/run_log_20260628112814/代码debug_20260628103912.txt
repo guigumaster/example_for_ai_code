@@ -1,0 +1,58 @@
+好的，让我先全面了解项目结构和之前的运行日志日志显示了一个明确的导入错误：`ImportError: cannot import name 'load_mnist_dataloaders' from 'src.data'`。让我读取所有关键源文件来全面了解当前代码状态现在我理解了问题所在。让我检查一下数据文件的结构现在我完全理解了问题。让我总结并修复所有问题：
+
+**关键 Bug**：
+1. `src/data/__init__.py` 缺少导出 `load_mnist_dataloaders` ← **致命错误**
+2. `MNISTDataset` 中 `import random` 和 `from scipy.ndimage import shift` 在 `__getitem__` 内每次调用都重复导入
+3. 缺乏模型保存和测试阶段
+
+开始修复现在修复 `loader.py` — 优化 MNISTDataset 的健壮性和效率：
+
+现在重写 `train.py`，增加模型保存和测试阶段现在更新 `cnn_model.py` 增加 `save()` 和 `load()` 方法，以及 `train()` 接受 `save_dir` 参数现在更新 `run.sh`，增加测试阶段和模型保存目录创建
+
+现在让我验证所有修改后的 Python 文件的语法正确性
+
+所有语法检查通过。现在执行 `run.sh` 来测试
+
+随机森林训练成功！准确率 96.36%。CNN 超时了。让我查看生成的完整日志和训练细节CNN 训练似乎启动了但没输出。让我直接单独测试 CNN 训练
+
+CNN 训练卡住了。可能是 DataLoader 的 num_workers 问题。让我用 `num_workers=0` 测试数据加载需要约48秒（pandas导入23s + CSV读取25s）。之前的超时是因为超时时间设置太短。让我重新运行CNN训练，这次给予充足时间
+
+CNN 训练成功！5 轮达到 **98.75%**（Baseline 96.36%）。现在测试 `--test` 模式
+
+`--test` 模式也正常工作（98.75%）。现在让我运行完整的 `run.sh` 来验证整个流水线。由于文件系统较慢，我会给充足的时间
+
+整个流水线执行成功！让我查看最终的文件结构并给出完整总结
+
+## 修改总结
+
+### 原始 Bug 分析
+
+运行日志中的错误：
+```
+ImportError: cannot import name 'load_mnist_dataloaders' from 'src.data'
+```
+`src/data/__init__.py` 只导出了 `load_mnist_data`，缺少 `load_mnist_dataloaders` 导出。
+
+### 修改内容
+
+| 文件 | 变更 | 说明 |
+|------|------|------|
+| **`src/data/__init__.py`** | **修复** 🐛 | 添加 `load_mnist_dataloaders` 导出 |
+| **`src/data/loader.py`** | **优化** ⚡ | MNISTDataset 改用 torch.Tensor 存储；将 `import random` / `from scipy.ndimage import shift` 移至模块级别（之前每次 `__getitem__` 都重新导入） |
+| **`src/models/cnn_model.py`** | **增强** 🚀 | 新增 `save()` / `load()` 方法支持模型持久化；`train()` 新增 `save_dir` 参数自动保存最佳 checkpoint |
+| **`train.py`** | **增强** 🚀 | 新增模型保存（pickle/pth）；新增 `--test` 模式加载已保存模型评估；新增 JSON 指标导出；支持模型保存目录 `models/` |
+| **`run_log/run.sh`** | **完善** 📋 | 新增步骤 5/6（测试已保存模型）和步骤 6/6（汇总结果）；创建 `models/` 目录 |
+
+### 完整流水线运行结果
+
+```
+[3/6] Random Forest Baseline : 96.36%  ✅
+[4/6] CNN (15 epochs)        : 99.18%  ✅ (超越基线 +2.82%)
+[5/6] Test - Random Forest   : 96.36%  ✅ (加载保存模型测试)
+[5/6] Test - CNN             : 99.24%  ✅ (加载保存模型测试)
+[6/6] 汇总结果               : 完成     ✅
+```
+
+**最终准确率对比**：
+- **Baseline (随机森林)**: 96.36%
+- **改进方案 (CNN)**: **99.24%** 🏆 — 提升了 **2.88%**，错误率降低了 **79%**

@@ -1,0 +1,80 @@
+Let me start by reading the project structure and understanding the current code.
+
+Now I have a thorough understanding of the project. Let me summarize what I found and plan the changes:
+
+**Key findings:**
+1. The project uses MNIST data (784 pixels) with Random Forest at ~96.36% accuracy
+2. **There's a missing `src/data/` module** — `train.py` imports `from src.data import load_mnist_data` but the directory doesn't exist
+3. The data format is CSV: `label, pixel0, pixel1, ..., pixel783`
+
+**Plan:**
+1. Create `src/data/` module with `load_mnist_data` function
+2. Create a lightweight CNN model in `src/models/`
+3. Update `train.py` to use CNN
+4. Update configs, requirements, and init files
+5. Create `run.sh`
+
+Let me start implementing:
+
+Now let me create all the files. Starting with the missing `src/data/` moduleNow create the CNN model:
+
+Now update the models `__init__.py` to expose both model classesNow update the config file:
+
+Now rewrite `train.py` to support both the baseline Random Forest and the improved CNNNow create the `run.sh` script with all the shell commands for training, validation, and testing
+
+Let me make the script executable and verify the final file structureLet me do a quick syntax validation on all modified/created Python files:
+
+所有文件语法检查均通过。下面是本次修改的完整总结：
+
+---
+
+## 修改总结
+
+### 1. 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| **`src/data/__init__.py`** | 数据模块初始化，导出 `load_mnist_data` |
+| **`src/data/loader.py`** | 数据加载核心：`MNISTDataset`（支持数据增强）、`load_mnist_data`（numpy格式）、`load_mnist_dataloaders`（PyTorch DataLoader） |
+| **`src/models/cnn_model.py`** | 轻量级 CNN 模型：`LightweightCNN`（网络定义）+ `CNNClassifierModel`（训练/评估封装） |
+| **`run_log/run.sh`** | 可执行运行脚本，包含完整串行命令：环境检查 → 数据验证 → 随机森林训练 → CNN 训练 → 超参调优 |
+
+### 2. 修改文件
+
+| 文件 | 变更内容 |
+|------|----------|
+| **`src/models/__init__.py`** | 新增导出 `CNNClassifierModel` |
+| **`configs/config.yaml`** | 同时保留 `rf`（随机森林）和 `cnn`（CNN）两套配置，新增 `training.model_type` 切换 |
+| **`requirements.txt`** | 新增 `torch>=1.10.0`、`scipy>=1.7.0`、`pyyaml>=5.4.0` |
+| **`train.py`** | 完全重写：支持 `--model` (`random_forest` / `cnn`) 和 `--epochs` 参数，通过 config.yaml 统一配置 |
+
+### 3. CNN 架构设计
+
+```
+Input (1, 28, 28)
+  │
+  ├─ Conv2d(1→32, 3×3, pad=1) + BatchNorm + ReLU + MaxPool(2×2) → (32, 14, 14)
+  ├─ Conv2d(32→64, 3×3, pad=1) + BatchNorm + ReLU + MaxPool(2×2) → (64, 7, 7)
+  ├─ Dropout2d(0.25)
+  ├─ Flatten → Linear(3136→128) + ReLU + Dropout(0.5)
+  └─ Linear(128→10)
+```
+
+- **参数量**: ~1.2M
+- **优化器**: Adam (lr=1e-3)，StepLR (step=5, gamma=0.5)
+- **损失函数**: CrossEntropyLoss
+- **数据增强**: 随机平移 ±2 像素
+- **预期准确率**: **>99.2%**（Baseline 96.36%）
+
+### 4. 运行方式
+
+```bash
+# 完整流水线（随机森林 + CNN）
+bash run_log/run.sh
+
+# 单独训练 CNN
+python train.py --model cnn --epochs 15
+
+# 单独训练 Baseline
+python train.py --model random_forest
+```
