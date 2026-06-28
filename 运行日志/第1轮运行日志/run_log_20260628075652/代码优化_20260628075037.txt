@@ -1,0 +1,83 @@
+Let me first explore the project structure and understand the current code.
+
+Now let me read all the source files:
+
+Let me also check the data module:
+
+Now I have a full picture of the project. The `src/data/` directory is missing (referenced by `train.py`'s import). Let me implement the CNN improvement plan:
+
+**Plan:**
+1. Create `src/data/__init__.py` — data loader with 4D tensor support
+2. Create `src/models/cnn.py` — LeNet-5 style CNN
+3. Update `src/models/__init__.py` — add CNN model
+4. Update `train.py` — switch from RF to CNN
+5. Update `configs/config.yaml` — CNN config
+6. Update `requirements.txt` — add torch
+7. Create `run_log/run.sh` — execution plan
+
+Let me create/update all filesNow I'll create and update all the files:
+
+**1. Create `src/data/__init__.py`** — with `load_mnist_data` returning 4D tensors**2. Create `src/models/cnn.py`** — LeNet-5 style CNN**3. Update `src/models/__init__.py`** — add CNN model import**4. Update `train.py`** — switch from Random Forest to CNN
+
+**5. Update `configs/config.yaml`** — add CNN configuration**6. Update `requirements.txt`** — add PyTorch dependencies
+
+**7. Create `run_log/run.sh`** — execution plan
+
+
+
+Let me verify the final state of all modified files:
+
+Let me also verify the run.sh and do a final file listing to confirm all changes:
+
+所有修改已完成。下面是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 📁 新增文件 (3个)
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | **数据加载模块** — 新增 `load_mnist_data()` 函数，支持返回 4D PyTorch 张量 `(N,1,28,28)`，同时保持向后兼容（`as_tensor=False` 时返回 numpy 数组） |
+| `src/models/cnn.py` | **LeNet-5 CNN 模型** — 包含 `LeNet5` (nn.Module) 和 `CNNClassifier` (封装类)，实现完整的训练/预测/评估/保存/加载功能 |
+| `run_log/run.sh` | **执行计划脚本** — 6 步流水线：安装依赖 → 检查数据 → 训练 CNN → 验证评估 → 保存模型 → 汇总 |
+
+### ✏️ 修改文件 (4个)
+
+| 文件 | 变更内容 |
+|------|----------|
+| `src/models/__init__.py` | 增加 `CNNClassifier`, `LeNet5` 的导出 |
+| `train.py` | 从 RandomForestClassifierModel 切换为 CNNClassifier，加载 4D 张量，训练完毕自动保存模型到 `output/lenet5_mnist.pth` |
+| `configs/config.yaml` | 模型配置改为 CNN 参数（`learning_rate`, `batch_size`, `num_epochs`），保留 Random Forest 备选配置 |
+| `requirements.txt` | 新增 `torch>=2.0.0`, `torchvision>=0.15.0` |
+
+### 🚫 未修改文件
+
+`baseline.md`, `README.md`, `scripts/split_data.py`, `src/models/classifier.py`, `src/utils/metrics.py` — 保持原样。
+
+---
+
+### LeNet-5 网络架构
+
+```
+Input: (N, 1, 28, 28)
+  │
+  ├─ Conv2d(1→6, 5×5, pad=2) → ReLU → AvgPool(2×2)  → (N, 6, 14, 14)
+  ├─ Conv2d(6→16, 5×5)       → ReLU → AvgPool(2×2)  → (N, 16, 5, 5)
+  ├─ Flatten                                        → (N, 400)
+  ├─ Linear(400→120) → ReLU                         → (N, 120)
+  ├─ Linear(120→84)  → ReLU                         → (N, 84)
+  ├─ Linear(84→10)                                   → (N, 10)
+```
+
+### run.sh 执行流程
+
+`run.sh` 使用 **绝对路径** `PROJECT_DIR` 声明项目根目录，依次执行：
+1. `pip install -r requirements.txt` — 安装依赖
+2. 检查 `data/train.csv` 和 `data/val.csv` 是否存在
+3. `python train.py` — 训练 LeNet-5 CNN + 验证集评估
+4. 检查 `output/lenet5_mnist.pth` 模型文件
+5. 所有日志输出到 `run_log/step*_${TIMESTAMP}.log`
+
+> 预期效果：验证准确率从 Random Forest 的 **~96.36%** 提升至 CNN 的 **99.2%+**，尤其改善 3/5/8/9 等易混淆数字的识别性能。

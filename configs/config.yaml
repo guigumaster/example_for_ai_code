@@ -1,0 +1,30 @@
+# MNIST Digit Recognizer 配置 (CNN 改进版)
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+  test_path: "data/test.csv"
+
+model:
+  name: "lenet5_cnn_improved"
+  num_classes: 10
+  learning_rate: 0.001
+  batch_size: 64
+  num_epochs: 25
+  dropout_rate: 0.5
+
+training:
+  normalize: true
+  as_tensor: true
+
+scheduler:
+  name: "ReduceLROnPlateau"
+  factor: 0.5
+  patience: 3
+  mode: "min"
+
+# 备选 Random Forest 配置 (Baseline)
+# model:
+#   name: "random_forest"
+#   n_estimators: 100
+#   random_state: 42
