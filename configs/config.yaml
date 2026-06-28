@@ -1,0 +1,16 @@
+# MNIST Digit Recognizer 配置 — LeNet-5 CNN
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "lenet5"
+  num_classes: 10
+
+training:
+  normalize: true
+  learning_rate: 0.001
+  batch_size: 128
+  num_epochs: 10
+  device: "auto"  # auto / cpu / cuda

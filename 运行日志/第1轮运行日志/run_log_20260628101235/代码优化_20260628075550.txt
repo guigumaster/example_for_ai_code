@@ -1,0 +1,78 @@
+Let me read all the source files to understand the current implementationNow I understand the project fully. Here's my plan:
+
+1. **Create `src/data/` module** with `load_mnist_data` (referenced but missing)
+2. **Create `src/models/lenet5.py`** with PyTorch LeNet-5 CNN
+3. **Modify `src/models/__init__.py`** to export the new model
+4. **Modify `train.py`** to use LeNet-5
+5. **Update `configs/config.yaml`** for CNN config
+6. **Update `requirements.txt`** to add PyTorch
+7. **Create `run_log/run.sh`** with training/validation/testing commands
+
+Let me start implementing:
+
+Now let me create all the necessary filesNow let me modify the existing files to integrate the CNN model:
+
+Now let me create the run directory and the `run.sh` scriptNow let me create the test inference script referenced in `run.sh`Let me update `train.py` to also save the trained model checkpoint for later inference:
+
+Let me verify all the files are in placeLet me do a quick syntax/import sanity check
+
+All imports pass. Let me do a final review of the key modified files:
+
+所有修改完成。以下是完整的改动总结：
+
+---
+
+## ✅ 改动总结
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | data 模块入口，导出 `load_mnist_data` |
+| `src/data/data_loader.py` | 从 CSV 加载 MNIST 数据的函数（原 `train.py` 依赖但缺失） |
+| `src/models/lenet5.py` | **核心改进**：LeNet-5 CNN 模型（PyTorch）+ 封装类 `LeNet5Classifier` |
+| `scripts/predict.py` | 测试推理脚本，加载 checkpoint 对新数据预测 |
+| `run_log/run.sh` | **执行方案**：包含环境搭建→训练→验证→测试的完整 shell 命令 |
+
+### 修改文件
+
+| 文件 | 改动内容 |
+|------|----------|
+| `src/models/__init__.py` | 新增导出 `LeNet5`, `LeNet5Classifier` |
+| `train.py` | 使用 `LeNet5Classifier` 替换 `RandomForestClassifierModel`，并在训练后保存 checkpoint |
+| `configs/config.yaml` | 更新为 CNN 配置（learning_rate, batch_size, num_epochs, device） |
+| `requirements.txt` | 新增 `torch>=1.10.0` |
+
+### 保留未改
+
+- `README.md` ✅ 未动
+- `baseline.md` ✅ 未动
+- `src/models/classifier.py` ✅ 保留原始 RandomForest 实现，方便对比
+
+### LeNet-5 架构设计
+
+```
+Input:  (batch, 1, 28, 28)   ← 利用 2D 空间结构
+  ↓ Conv1(1→6, k=5, p=2) + ReLU  →  (batch, 6, 28, 28)
+  ↓ AvgPool(2)                    →  (batch, 6, 14, 14)
+  ↓ Conv2(6→16, k=5) + ReLU      →  (batch, 16, 10, 10)
+  ↓ AvgPool(2)                    →  (batch, 16, 5, 5)
+  ↓ Conv3(16→120, k=5) + ReLU    →  (batch, 120, 1, 1)
+  ↓ Flatten                       →  (batch, 120)
+  ↓ FC(120→84) + ReLU             →  (batch, 84)
+  ↓ FC(84→10)                     →  (batch, 10)
+Output: 10-class logits
+```
+
+相比 RandomForest 将 784 像素展平为一维向量，LeNet-5 通过 2D 卷积直接学习 28×28 图像的局部空间模式（边缘、笔画、形状），预期准确率从 ~96.4% 提升至 ~99%+。
+
+### run.sh 执行流程
+
+```bash
+Step 0: 创建 venv + pip install -r requirements.txt
+Step 1: 检查 data/train.csv 和 data/val.csv 是否存在
+Step 2: python train.py  (训练 + 验证 + 保存 checkpoint)
+Step 3: 从日志提取评估结果
+Step 4: checkpoint 自动保存至 checkpoints/lenet5_mnist.pth
+Step 5: 若 data/test.csv 存在，运行 predict.py 生成 submission.csv
+```
