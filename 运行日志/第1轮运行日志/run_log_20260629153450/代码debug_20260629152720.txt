@@ -1,0 +1,63 @@
+Let me start by examining the project structure and the previous run logs to identify issuesNow let me examine the current project files to understand what needs to be fixed.
+
+Let me read the remaining important files:
+
+Let me check the data directoriesGood, data directories exist. Now I have a clear picture of all issues. Let me fix them:
+
+**Issue 1:** `src/data/__init__.py` doesn't export `get_feature_names`  
+**Issue 2:** `src/utils/metrics.py` - `print_evaluation_results` doesn't handle dict-format `classification_report` (from `evaluate_model()` in attribution.py) and lacks `n_samples` key
+**Issue 3:** The `evaluate_model` function in `attribution.py` doesn't set `n_samples` or `classification_report` (string formatNow let me run the test to verify the fixes:
+
+All experiments ran successfully. Let me verify the outputs全部运行成功！以下是修改总结：
+
+---
+
+## 修改总结
+
+### 发现的问题（根据日志分析）
+
+**唯一错误**：`compare_experiment.py` 第 23 行导入 `get_feature_names` 失败
+```
+ImportError: cannot import name 'get_feature_names' from 'src.data'
+```
+
+**潜在问题**（修复后可能触发）：
+- `print_evaluation_results` 在 `metrics.py` 中访问 `results['n_samples']`，但 `evaluate_model()`（在 `attribution.py` 中）返回的结果字典中缺少该 key
+- `print_evaluation_results` 直接 `print(results['classification_report'])`，但 `evaluate_model` 传入的是 dict 格式（`output_dict=True`），无法直接打印为可读格式
+
+### 修改的文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| **`src/data/__init__.py`** | 添加 `get_feature_names` 到导入和 `__all__` 导出 |
+| **`src/utils/metrics.py`** | 重写 `print_evaluation_results`：兼容 str 和 dict 两种格式的 `classification_report`；当 `n_samples` 缺失时从混淆矩阵推断 |
+| **`src/utils/attribution.py`** | 在 `evaluate_model()` 返回值中添加 `'n_samples': len(y_val)` 以保持兼容 |
+
+### 运行结果
+
+所有三步均执行成功：
+
+1. **Step 1 (Baseline, Original)**：准确率 **96.69%** ✅
+2. **Step 2 (Augmented)**：准确率 **95.54%** ✅
+3. **Step 3 (完整对比实验)**：
+   - 归因分析：生成 9 张热力图（全局、短板类别 3/5/8/9、累积重要性曲线）
+   - 特征选择：保留 Top-180 重要像素，降维至 (72000, 180)
+   - 优化模型准确率：**94.04%**
+   - 完整对比报告已保存
+
+### 生成的文件
+
+```
+outputs/
+├── comparison_summary.txt (对比汇总报告)
+├── accuracy_comparison_full.png / _orig_vs_aug.png
+├── f1_comparison_full.png / _orig_vs_aug.png
+├── cm_original_baseline.png / cm_augmented_baseline.png / cm_optimized_topk.png
+├── selected_topk_features.txt (Top-180 特征列表)
+├── optimized_model_info.txt
+└── heatmaps/
+    ├── global_importance_original.png / _augmented.png
+    ├── importance_comparison.png
+    ├── importance_digit_{3,5,8,9}.png
+    └── retention_curve_original.png / _augmented.png
+```

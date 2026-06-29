@@ -1,0 +1,6 @@
+# Optimized Model Info
+# Feature count: 180
+# n_estimators: 100
+# random_state: 42
+# Training time: 40.91s
+# Validation accuracy: 94.04%
