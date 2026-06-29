@@ -1,0 +1,16 @@
+MNIST Digit Recognizer - 结果摘要
+============================================================
+模型: improved
+实验模式: both
+
+--- ORIGINAL ---
+Accuracy: 97.99%
+Training Time: 480.83s
+Feature Dim: 1360
+
+--- AUGMENTED ---
+Accuracy: 97.89%
+Training Time: 1373.23s
+Feature Dim: 1360
+
+Improvement from augmentation: -0.09%

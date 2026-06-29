@@ -1,0 +1,79 @@
+Now I have a complete understanding of the project. Let me implement all the improvements. I'll start by creating the necessary files.
+
+**Plan:**
+1. Create `src/data/` module with data loader
+2. Create advanced model with HOG + PCA + XGBoost
+3. Add SHAP analysis module
+4. Update metrics and config
+5. Rewrite `train.py` for comparative experiments
+6. Create `run.sh` script
+
+Now let me create the core model and SHAP analysis module:
+
+Now create the SHAP analysis module and update existing files:
+
+Now update the existing files - metrics, config, requirements, model init, and train.pyNow rewrite `train.py` with the full comparative experiment pipelineLet me fix the `run.sh` to be cleaner and fix the broken heredoc in the first functionLet me verify the complete file structure:
+
+Let me do a quick sanity check on the key files to ensure correctness:
+
+All Python files pass syntax check. Let me also verify the bash script所有文件语法验证通过。以下是完整的修改总结：
+
+---
+
+## 修改总结
+
+### 改进方案概览
+**标题：** 基于 HOG 局部梯度特征 + PCA 降维 + SHAP 归因分析的对比实验与模型优化方案
+
+### 新增文件 (4个)
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | 数据加载模块入口 |
+| `src/data/loader.py` | 支持原始/增强数据加载的 `load_mnist_data` 和 `load_mnist_data_with_augmentation` |
+| `src/models/hog_pca_xgb.py` | **核心模型**: `HOGPCAXGBoostModel` (HOG+PCA+XGBoost)、`ImprovedRandomForestModel` (RF+HOG+PCA) |
+| `src/utils/shap_analysis.py` | **SHAP 分析器**: 全局归因、局部分析、错误样本分析、自动保存 summary plot |
+| `run_log/run.sh` | **执行脚本**: 完整实验流水线（6 个步骤的可选运行） |
+
+### 修改文件 (7个)
+
+| 文件 | 修改内容 |
+|------|----------|
+| `train.py` | **完全重写**：支持对比实验模式 (original/augmented/both)、自动读取 config.yaml、SHAP 分析调用、逐类精度对比汇总 |
+| `configs/config.yaml` | 新增原始/增强数据路径、实验模式、3 种模型参数、SHAP 配置 |
+| `requirements.txt` | 新增 `scikit-image`, `opencv-python`, `xgboost`, `shap`, `matplotlib`, `seaborn`, `scipy` |
+| `src/models/__init__.py` | 导出 `HOGPCAXGBoostModel`, `ImprovedRandomForestModel` |
+| `src/utils/__init__.py` | 导出 `SHAPAnalyzer` |
+| `src/utils/metrics.py` | 增强打印：支持模型名称、特征维度、训练时间、CV 分数、逐类准确率 |
+| `src/__init__.py` | 未改动（版本信息） |
+
+### 未修改的保留文件
+- `README.md` — 项目说明文档
+- `baseline.md` — 原始基准说明
+- `scripts/split_data.py` — 数据拆分脚本
+- `.gitignore` — Git 忽略配置
+- `src/models/classifier.py` — 保留原始 RandomForestClassifierModel 作为 baseline 兼容
+
+### 技术方案核心流程
+
+```
+原始像素 (784)
+    ├──→ HOG (9 ori × 6×6 blocks = 324 dims) → 梯度结构特征
+    └──→ PCA (64 dims, whiten) → 去噪/压缩特征
+              ↓
+         特征融合 (324+64 = 388 dims)
+              ↓
+         XGBoost (max_depth=8, lr=0.1, early_stopping=20)
+              ↓
+     SHAP 全局/局部归因 + 错误样本诊断
+```
+
+### run.sh 执行步骤说明
+
+```
+bash run.sh              → 完整6步实验
+bash run.sh baseline     → 第1步: RF Baseline on original
+bash run.sh improved     → 第2-4步: HOG+PCA+XGB on original/augmented/both
+bash run.sh shap         → 第6步: SHAP 归因分析
+bash run.sh comparison   → 第4步: 对比实验汇总
+```
