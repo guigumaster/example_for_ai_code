@@ -1,0 +1,66 @@
+Now I have a clear picture of the project. Let me analyze the issues and implement improvements.
+
+**Root cause analysis of failure:**
+1. **Too aggressive feature reduction** (784→180, only 23% retained)
+2. **Global importance selection ignores class-specific features** - classes 3/5/8/9 lose critical pixels
+3. **Augmented data alone is worse** due to noise introduced
+4. **No hyperparameter tuning**, no class-specific analysis used for feature selection
+
+**My improvement strategy:**
+1. **Per-class feature importance union** - select Top-60 per class, union them (≈400-500 features)
+2. **Combine original + augmented data** for more training samples
+3. **Better hyperparameters** - more trees, depth constraints
+4. **Proper test evaluation** on the test set
+
+Let me implement these changes:
+
+I see the duplication. Let me find and fix it preciselyNow update the utils `__init__.py` to export the new functions:
+
+Now let me update the data loader to add combined data loadingNow update the classifier model with better hyperparameter supportNow let me rewrite the main experiment file with the improved strategyNow update `train.py` to support the new optimized mode
+
+Now update the run.sh to reflect the improved pipeline
+
+Let me verify all the modified files are syntactically correct
+
+Let me also verify the full file list one more time to ensure we didn't miss anything
+
+I see a bug in `load_combined_data` - duplicate loading and wrong parameter. Let me fix it:
+
+所有文件语法检查通过。以下是本次改进的完整总结：
+
+---
+
+## 改进方案总结
+
+### 第1轮失败分析
+
+| 问题 | 根因 | 改进措施 |
+|------|------|---------|
+| 特征降维过度 (784→180) | 仅保留23%特征，丢失大量信息 | 策略A: 保留400个特征(51%)；策略B: 每类别Top-60并集(~450特征) |
+| 全局Top-K忽视类别特异性 | 高频类别淹没短板类别(3/5/8/9)的关键像素 | 新增 `compute_per_class_importance()` 和 `select_union_features()` 进行每类别 OvR 重要性分析后取并集 |
+| 增强数据本身效果更差 | 仅用增强数据(72000样本)但噪声大 | 新增 `load_combined_data()` 合并原始+增强数据(33600+72000=105600样本) |
+| 模型容量不足 | RF-100 trees, 无类别平衡 | 升级至RF-200, `class_weight='balanced'`, 可配 `max_depth`/`min_samples_split` |
+
+### 修改的文件清单
+
+| 文件 | 修改类型 | 说明 |
+|------|---------|------|
+| `src/data/loader.py` | 新增函数 | `load_combined_data()` - 合并原始+增强训练集 |
+| `src/data/__init__.py` | 更新导出 | 添加 `load_combined_data` |
+| `src/models/classifier.py` | 重写 | 增强模型: RF-200, `class_weight='balanced'`, 支持 `max_depth`/`min_samples_split`, 返回 `f1_per_class` |
+| `src/utils/attribution.py` | 新增函数 | `compute_per_class_importance()` - 每类别OvR重要性; `select_union_features()` - 每类别Top-60并集 |
+| `src/utils/__init__.py` | 更新导出 | 导出新函数 |
+| `compare_experiment.py` | 重写 | 5组实验: 原始基线 → 增强基线 → 策略A(全局Top-400) → 策略B(每类别并集) → 策略C(全特征+合并数据+RF-200), 含验证集+测试集双评估 |
+| `train.py` | 新增optimized模式 | `train_optimized()` - 合并数据+RF-200优化训练 |
+| `run_log/run.sh` | 重写 | V2流程: baseline → augmented → optimized → compare(完整对比实验) |
+
+### 执行流程 (`run_log/run.sh`)
+
+```
+Step 1: python train.py --mode baseline        # 原始数据基线 (RF-100, 784d)
+Step 2: python train.py --mode augmented       # 增强数据基线 (RF-100, 784d)
+Step 3: python train.py --mode optimized       # 合并数据优化 (RF-200, 784d, balanced)
+Step 4: python compare_experiment.py           # 完整对比实验 (含归因分析+3种策略)
+```
+
+**预期改进**: 策略B (每类别Top-60并集 + 合并数据 + RF-200) 预期准确率可达 **97%+**, 超过基线 96.36%。

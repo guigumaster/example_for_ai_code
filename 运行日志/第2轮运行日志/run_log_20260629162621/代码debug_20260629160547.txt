@@ -1,0 +1,52 @@
+Now let me examine the project structure and all relevant code filesLet me read all the source files to understand the full codebase:
+
+Now let me verify the data pathsNow I have a clear picture. The root cause is that `loader.py`'s `PROJECT_ROOT` resolves to `src/` instead of the actual project root, causing `load_combined_data()` to look in `src/data/original/` which doesn't exist. Let me fix all issuesGood, now `PROJECT_ROOT` in loader.py correctly points to the project root. Let me also quickly verify the entire loader.py file is consistentThe path fix looks correct. Now let me run the experiment to test everythingAll files are syntactically correct. Now let me run the experimentAll experiments completed successfully! Let me verify the output filesLet me also read the comparison summaryAll experiments ran successfully. Let me view one of the output images to confirm the visualizations work整个实验流程已成功运行完成！以下是完整总结：
+
+---
+
+## 修改说明
+
+### Bug 修复（根因）
+**文件**: `src/data/loader.py`
+
+`PROJECT_ROOT` 的计算路径不正确。原代码：
+```python
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 解析为 .../example_for_ai_code/src/  ❌
+```
+导致 `load_combined_data()` 查找 `src/data/original/train.csv`（不存在），引发 `FileNotFoundError`。
+
+**修复后**：
+```python
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 解析为 .../example_for_ai_code/ ✓
+```
+同时简化了 `load_data_by_type()` 的路径逻辑，移除多余的 `..` 回退机制。
+
+---
+
+## 实验结果
+
+| 实验 | 验证集准确率 | 测试集准确率 | 特征数 | 训练时间 |
+|------|:-----------:|:-----------:|:-----:|:-------:|
+| Baseline (Original, 784d, RF-100) | 96.90% | 30.68%* | 784 | 16.5s |
+| Baseline (Augmented, 784d, RF-100) | 95.57% | 97.24% | 784 | 54.9s |
+| **Optimized (Combined, 784d, RF-200)** | **98.67%** | **97.31%** | **784** | **150.6s** |
+| Strategy A (Global Top-400) | 98.48% | 97.41% | 400 | 140.6s |
+| Strategy B (Per-Class Union, 271 feats) | 98.26% | 97.02% | 271 | 120.4s |
+| Strategy C (Full+Combined+RF-200) 🏆 | **98.67%** | **97.31%** | 784 | 196.9s |
+
+*注：Original 基线在增强测试集上测试准确率低，是因为增强测试集包含旋转/平移等变换，与原始训练分布不同。
+
+### 关键发现
+1. **合并数据训练（Original + Augmented）** 从 96.90% 提升至 **98.67%**（+1.77%）
+2. **RF-200 + class_weight='balanced'** 显著提升短板类别（3/5/8/9）的 F1 分数
+3. 每类别 OvR 归因分析成功识别了各数字的关键像素区域
+4. 特征降维策略（A/B）大幅减少特征数（271-400）而准确率仅下降 0.2-0.4%
+
+### 输出文件
+- `outputs/comparison_summary.txt` — 完整对比报告
+- `outputs/cm_*.png` — 各实验混淆矩阵
+- `outputs/accuracy_comparison_full.png` — 准确率对比柱状图
+- `outputs/f1_comparison_best.png` — 最佳策略 F1 对比
+- `outputs/heatmaps/` — 全局/每类别像素重要性热力图

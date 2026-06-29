@@ -1,23 +1,38 @@
-======================================================================
-Comparison Summary Report
-======================================================================
+===========================================================================
+  [V2] Improved Feature Importance Attribution Analysis
+  MNIST Digit Recognizer - Full Comparison Report
+===========================================================================
 
-Experiment                          Accuracy(%)     Train Time(s)  
------------------------------------------------------------------
-Original Baseline (784d)            96.69           16.70          
-Augmented Baseline (784d)           95.54           54.00          
-Optimized (Top-180)                 94.04           40.91          
+Experiment Settings:
+  - Global Top-K:            400
+  - Per-class Top-K:         60
+  - Baseline estimators:     100
+  - Optimized estimators:    200
+  - Random state:            42
 
-Per-class F1 Scores:
-Class      Original        Augmented       Optimized      
--------------------------------------------------------
-0          0.9868          0.9728          0.9624         
-1          0.9834          0.9797          0.9789         
-2          0.9658          0.9470          0.9196         
-3          0.9564          0.9488          0.9376         
-4          0.9665          0.9467          0.9269         
-5          0.9620          0.9558          0.9317         
-6          0.9745          0.9717          0.9556         
-7          0.9663          0.9526          0.9437         
-8          0.9540          0.9438          0.9312         
-9          0.9503          0.9324          0.9104         
+Experiment                               Val Acc(%)   Test Acc(%)  #Feat    Time(s)   
+----------------------------------------------------------------------------------
+Baseline (Original, 784d, RF-100)        96.90        30.68        784      16.91     
+Baseline (Augmented, 784d, RF-100)       95.57        97.24        784      52.13     
+Strategy A (Global Top-400)              98.48        97.41        400      149.03    
+Strategy B (Per-Class Union)             98.26        97.02        271      119.38    
+Strategy C (Full+Combined+RF-200)        98.67        97.31        784      147.32    
+
+
+Per-class F1 Scores (Validation):
+Class     Baseline (Original, 784d,Baseline (Augmented, 784dStrategy A (Global Top-40Strategy B (Per-Class UniStrategy C (Full+Combined
+---------------------------------------------------------------------------------------------------------------------------------------
+0         0.9880                   0.9764                   0.9940                   0.9934                   0.9946                   
+1         0.9849                   0.9794                   0.9891                   0.9891                   0.9886                   
+2         0.9652                   0.9478                   0.9819                   0.9742                   0.9843                   
+3         0.9641                   0.9493                   0.9835                   0.9805                   0.9853                   
+4         0.9695                   0.9484                   0.9865                   0.9859                   0.9884                   
+5         0.9676                   0.9599                   0.9848                   0.9867                   0.9874                   
+6         0.9781                   0.9691                   0.9887                   0.9892                   0.9916                   
+7         0.9640                   0.9505                   0.9839                   0.9774                   0.9838                   
+8         0.9550                   0.9416                   0.9796                   0.9772                   0.9834                   
+9         0.9514                   0.9320                   0.9751                   0.9722                   0.9793                   
+
+
+🏆 Best Strategy: Strategy C (Full+Combined+RF-200)
+   (based on validation accuracy)
