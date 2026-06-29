@@ -1,0 +1,52 @@
+# MNIST Digit Recognizer — 综合提升方案配置
+
+data:
+  original:
+    train_path: "data/original/train.csv"
+    val_path: "data/original/val.csv"
+  augmented:
+    train_path: "data/augmented/train.csv"
+    val_path: "data/augmented/val.csv"
+
+model:
+  name: "random_forest"
+  n_estimators: 100
+  max_depth: null
+  min_samples_split: 2
+  min_samples_leaf: 1
+  max_features: "sqrt"
+  random_state: 42
+  class_weight: "balanced"
+  n_jobs: -1
+
+stages:
+  # Stage 1: 数据对比实验
+  comparison:
+    normalize_original: true   # 原始整数数据归一化到 [0,1]
+    use_augmented: true        # 是否使用增强数据
+
+  # Stage 2: 特征选择（归因分析）
+  feature_selection:
+    enabled: true
+    method: "importance"       # 基于特征重要性
+    top_k: 392                 # 保留约 50% 的特征
+    threshold: null            # 与 top_k 二选一
+
+  # Stage 3: HOG + PCA + GridSearch
+  fusion_and_tuning:
+    enabled: true
+    hog:
+      enabled: true
+      orientations: 9
+      pixels_per_cell: [4, 4]
+      cells_per_block: [2, 2]
+    pca:
+      n_components: 0.95       # 保留 95% 方差
+    grid_search:
+      cv: 3
+      param_grid:
+        n_estimators: [200, 300, 500]
+        max_depth: [null, 30, 50]
+        min_samples_split: [2, 5]
+        min_samples_leaf: [1, 2]
+        max_features: ["sqrt", "log2"]

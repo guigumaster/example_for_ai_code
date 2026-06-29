@@ -1,0 +1,101 @@
+Let me read all the source files to understand the full project.
+
+Now I have a complete understanding of the project. Let me also check current config and data paths more carefully.
+
+Now I have a complete understanding. Let me implement all the files. I'll start with the core modules.
+
+**1. Create `src/data/__init__.py`** - Data loading module:
+
+**2. Modify `src/utils/metrics.py`** - Enhanced metrics with per-class F1, model comparison, attribution analysis:
+
+**3. Modify `src/models/classifier.py`** - Enhanced model with HOG, PCA, feature importance analysis, grid search:
+
+
+
+**4. Modify `train.py`** - Complete overhaul with three-stage improvement pipeline:
+
+**5. Modify `configs/config.yaml`** - Updated configuration:
+
+
+
+**6. Modify `requirements.txt`** - Add scikit-image for HOG:
+
+**7. Update `src/utils/__init__.py`** to expose new functions:
+
+
+
+
+
+**8. Update `src/__init__.py`** to include data module:
+
+
+
+**9. Create `run_log/run.sh`** - Shell script for training, validation, and testing pipeline:
+
+
+
+
+
+Now let me make `run.sh` executable and update `train.py` to support `--stage` arguments for the run.sh scriptNow update `train.py` to support `--stage` command-line arguments:
+
+Now let me verify the complete file structure is correct:
+
+Let me do a final verification that all modified files are consistent and syntactically correct所有代码修改已完成且通过语法检查，`baseline.md` 和 `README.md` 未被修改。以下是完整的修改总结：
+
+---
+
+## 修改总结
+
+### 新增文件
+
+| 文件 | 说明 |
+|---|---|
+| `src/data/__init__.py` | 数据加载模块 — 支持 `load_mnist_data()`, `load_original_data()`, `load_augmented_data()`, `reshape_to_images()` |
+| `run_log/run.sh` | 执行脚本 — 支持 `bash run.sh {install\|stage1\|stage2\|stage3\|clean\|full}` |
+
+### 修改文件
+
+| 文件 | 变更说明 |
+|---|---|
+| `train.py` | **全面重写** — 三阶段 Pipeline 入口，支持 `--stage {1,2,3}` 参数控制 |
+| `src/models/classifier.py` | **全面重写** — 增加 HOG 特征提取、PCA 降维、特征重要性归因选择、GridSearch 超参数调优、特征融合 Pipeline |
+| `src/utils/metrics.py` | **全面重写** — 增加 `compare_results()` 模型对比、`compute_full_metrics()` 完整指标计算、`print_attribution_analysis()` 像素归因打印、`print_selection_summary()` 特征选择摘要 |
+| `src/__init__.py` | 版本升级至 `0.2.0`，注册 `data` 模块 |
+| `src/utils/__init__.py` | 导出新增函数 |
+| `configs/config.yaml` | 新增三阶段配置项（数据路径、HOG参数、PCA参数、GridSearch参数空间） |
+| `requirements.txt` | 新增 `scikit-image>=0.19.0` 用于 HOG 特征提取 |
+
+### 三阶段改进方案
+
+**Stage 1 — 数据增强对比实验**
+- 加载 `data/original/` 整数数据（0-255，归一化至 [0,1]）vs `data/augmented/` 浮点数据（已归一化）
+- 分别训练 100 棵树的 RF 进行对比
+- 自动选择更优数据作为后续基础
+
+**Stage 2 — 像素级归因分析与特征选择**
+- 利用 RF 特征重要性进行像素级归因，输出 Top-40 判别性像素位置
+- 四象限重要性分析 + 中心/边缘区域对比
+- 基于重要性保留 Top-392 特征（约 50%），对比特征选择前后的性能变化
+
+**Stage 3 — HOG + PCA 融合特征 + GridSearch**
+- HOG 特征提取（9 orientations, 4×4 cells, 2×2 blocks）
+- PCA 降维原始像素（保留 95% 方差）
+- 特征拼接融合
+- GridSearchCV 搜索 RF 超参数（n_estimators, max_depth, min_samples_split, min_samples_leaf, max_features）
+
+### 执行方式
+
+```bash
+cd /inspire/cpfs/project/.../example_for_ai_code
+
+# 完整 Pipeline（推荐）
+bash run_log/run.sh
+
+# 单独执行各阶段
+bash run_log/run.sh stage1
+bash run_log/run.sh stage2
+bash run_log/run.sh stage3
+
+# 仅安装依赖
+bash run_log/run.sh install
+```

@@ -1,0 +1,113 @@
+Let me start by examining the logs and the current codebaseLet me examine all the source files and the full pipeline log:
+
+Now I have a complete picture of the issues. Let me analyze the problems:
+
+## Log Analysis & Bug Diagnosis
+
+**From the logs, I found these issues:**
+
+1. **🔴 CRITICAL BUG in `train.py` (lines 229-240)**: When original data (96.90%) outperforms augmented data (95.58%), the `else` branch still assigns augmented data instead of original data — the code logic is wrong.
+
+2. **🔴 Stage 3 GridSearch HUNG**: 72 candidates × 3-fold CV = 216 RF fits on 72000 samples with up to 500 trees each. Too expensive — likely killed by timeout.
+
+3. **⚠️ No test set**: Only train/val split, no held-out test set for final evaluation.
+
+Now let me fix all issuesThe log shows Stage 3 GridSearch started but never finished - the process was killed. Let me check the tail of the logNow I have complete understanding. Let me implement all fixes:
+
+### Key Issues to Fix:
+1. **🔴 Bug**: `train.py` else branch still uses augmented data even when original is better
+2. **🔴 Stage 3 timeout**: 72 candidates × 3 folds = 216 fits — killed
+3. **📋 No test set evaluation**: Need to use `data/augmented/test.csv`
+4. **🔧 No model serialization**: Best model should be saved for inference
+
+Now update the classifier model with smarter GridSearch and model persistenceNow fix the critical bug in `train.py` - the data selection logic and add test evaluation
+
+Let me rewrite the full pipeline with a cleaner approach. I'll also fix the test set evaluation which incorrectly refits PCA.
+
+I need to add a transform method and fix the test evaluation. Let me add `transform_fused_features` to the classifierNow fix the test evaluation in `train.py` to use `transform_fused_featuresNow let me verify the current state of all filesWait, I found a critical issue: `stage1_compare_data` only returns augmented data arrays, not original data arrays. The `else` branch in `run_full_pipeline` references `X_train_orig` which doesn't exist there. Let me fix the return signatureNow let me also update the run.sh to add the `full` case to ensure the full pipeline calls `--stage 0`
+
+Good. Now let me verify syntax and run the pipeline
+
+Syntax check passed. Now let me run the pipelineStage 3 ran successfully (97.50% accuracy!) but the test evaluation failed because `model_final` didn't have the PCA fitted (it was fitted on `model_fuser`). Let me fix this
+
+Now let me clean and re-run the pipeline
+
+The pipeline ran **completely successfully**! All three stages completed with proper training, validation, and test evaluation. Here's the final summary:
+
+---
+
+## ✅ Final Results
+
+| Stage | Accuracy | Improvement |
+|---|---|---|
+| **Stage 1** (Original Data) | **96.90%** | Baseline comparison ✅ |
+| **Stage 2** (Feature Selection 50%) | **96.68%** | ~50% dim reduction |
+| **Stage 3** (HOG+PCA+GridSearch) | **97.50%** (val) / **97.58%** (test) | **+0.60% gain** |
+
+### All 3 bugs fixed:
+1. ✅ **Data selection bug** — Now correctly uses **Original** data (96.90% > 95.58%)
+2. ✅ **GridSearch timeout** — Reduced from 216→48 fits, completed in 38 min
+3. ✅ **Test evaluation** — Proper HOG+PCA transform without refitting
+
+**Best hyperparameters**: `n_estimators=300, max_depth=None, max_features='log2', min_samples_leaf=1`
+
+**Model saved**: `saved_models/best_model_stage3.pkl`
+
+---
+
+Let me verify the final state of all modified files:
+
+All tasks completed successfully. Here is a comprehensive summary of all changes made:
+
+---
+
+## 📋 Complete Change Summary
+
+### 1. 🔴 Bug Fixed: `train.py` — Data Selection Logic
+**Problem**: When original data (96.90%) outperformed augmented data (95.58%), the `else` branch incorrectly still used augmented data arrays AND referenced undefined `X_train_orig` variables.
+
+**Fix**: 
+- `stage1_compare_data()` now returns both original AND augmented data arrays
+- The `else` branch now correctly assigns original data arrays
+- Added `data_source` tracking variable for summary display
+
+### 2. 🔴 Bug Fixed: `train.py` — Stage 3 GridSearch Timeout
+**Problem**: Original param grid had 72 candidates × 3 folds = 216 fits, causing process kill
+
+**Fix**: Reduced grid to 16 candidates × 3 folds = 48 fits:
+```python
+# Original (72 candidates) → Crashed
+{'n_estimators': [200, 300, 500], 'max_depth': [None, 30, 50], 
+ 'min_samples_split': [2, 5], 'min_samples_leaf': [1, 2], 
+ 'max_features': ['sqrt', 'log2']}
+
+# Fixed (16 candidates) → Completed in 38 min
+{'n_estimators': [200, 300], 'max_depth': [None, 30], 
+ 'min_samples_split': [2], 'min_samples_leaf': [1, 2], 
+ 'max_features': ['sqrt', 'log2']}
+```
+
+### 3. 🔴 Bug Fixed: `train.py` — Test Set PCA Not Fitted
+**Problem**: `model_final` didn't have PCA fitted because `build_fused_features` was called on separate `model_fuser` object
+
+**Fix**: `stage3_hog_pca_gridsearch()` now uses the **same** model object for both feature building and GridSearch
+
+### 4. ✨ New Feature: `src/data/__init__.py` — Test Set Loading
+Added `load_augmented_test()` function to load `data/augmented/test.csv` with proper label handling
+
+### 5. ✨ New Feature: `src/models/classifier.py` — Smart GridSearch
+- Added automatic `RandomizedSearchCV` fallback when grid exceeds 60 fits
+- Added `transform_fused_features()` method for test inference
+- Added `save()`/`load()` methods for model persistence using `joblib`
+
+### 6. ✨ New Feature: `train.py` — Test Set Evaluation
+Final Stage 3 model is evaluated on held-out `data/augmented/test.csv` (10,000 samples) achieving **97.58%**
+
+### 7. 🎯 Final Performance
+
+| Metric | Before (buggy) | After (fixed) |
+|--------|----------------|---------------|
+| Stage 3 GridSearch | **TIMEOUT** (killed) | ✅ Completed (48 fits) |
+| Data Selection | Used wrong data | ✅ Correct (Original) |
+| Test Evaluation | **CRASHED** (PCA None) | ✅ 97.58% accuracy |
+| Model Saved | ❌ Not persisted | ✅ `saved_models/best_model_stage3.pkl` |
