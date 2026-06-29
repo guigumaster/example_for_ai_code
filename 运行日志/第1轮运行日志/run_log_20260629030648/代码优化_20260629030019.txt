@@ -1,0 +1,70 @@
+Let me first read the project structure and understand the existing code.
+
+Let me check if there's a data module I might be missing:
+
+Now I have a thorough understanding of the project. Let me implement the changes.
+
+1. First, I need to create `src/data/__init__.py` (referenced by `train.py` but missing)
+2. Replace `src/models/classifier.py` with CNN model
+3. Update `train.py` for CNN + GPU pipeline
+4. Update `src/models/__init__.py`
+5. Update `requirements.txt`
+6. Update `configs/config.yaml`
+7. Create `run_log/run.sh`
+
+Let me startNow update `train.py`Now create `run_log/run.sh` with the shell commands:
+
+Let me do a final verification of all modified files to make sure they're consistent所有代码语法检查通过！以下是完整的修改总结：
+
+---
+
+## 修改总结
+
+### 项目结构 (新增 `src/data/` 目录)
+
+```
+example_for_ai_code/
+├── src/
+│   ├── data/__init__.py       # [新增] 数据加载模块 (含 load_mnist_data + load_mnist_data_tensor)
+│   ├── models/
+│   │   ├── __init__.py        # [修改] 导出 CNNClassifier / CNNModel
+│   │   └── classifier.py      # [重写] Random Forest → PyTorch CNN
+│   └── utils/metrics.py       # [保留] 不变
+├── configs/config.yaml        # [修改] CNN 参数配置
+├── train.py                   # [重写] CNN + GPU 训练入口
+├── requirements.txt           # [修改] 添加 torch, torchvision, pyyaml
+└── run_log/run.sh             # [新增] 训练/验证/测试 Shell 脚本
+```
+
+### CNN 架构设计
+
+| 层 | 输出尺寸 | 参数 |
+|---|---|---|
+| Conv2d(1→32, k=3, p=1) + BatchNorm2d + ReLU + MaxPool2d(2) | (32, 14, 14) | ~320 |
+| Conv2d(32→64, k=3, p=1) + BatchNorm2d + ReLU + MaxPool2d(2) | (64, 7, 7) | ~18,496 |
+| Dropout2d(0.25) → Flatten (64×7×7=3136) | (3136,) | 0 |
+| Linear(3136→128) + BatchNorm1d + ReLU + Dropout(0.5) | (128,) | ~401,536 |
+| Linear(128→10) | (10,) | ~1,290 |
+| **总计** | | **~422K 参数** |
+
+### 关键改进点
+
+1. **数据重塑**：`load_mnist_data_tensor()` 将 (N, 784) 重塑为 (N, 1, 28, 28)，适配 CNN 的 2D 卷积输入
+2. **BatchNorm**：每个卷积层和全连接层后添加 BatchNorm/BatchNorm1d，加速收敛并稳定训练
+3. **Dropout**：卷积层后 `Dropout2d(0.25)` + 全连接层后 `Dropout(0.5)`，双重正则化防止过拟合
+4. **GPU 加速**：`torch.device("cuda" if available else "cpu")` 自动检测，pin_memory 加速数据传输
+5. **学习率调度**：CosineAnnealingLR 余弦退火调度，逐步降低学习率提升精度
+6. **模型持久化**：新增 `save()` / `load()` 方法，训练结束后自动保存 `.pth` 权重文件
+
+### 运行方式
+
+```bash
+# 直接执行训练:
+bash run_log/run.sh
+
+# 或手动分步:
+cd /inspire/cpfs/project/.../example_for_ai_code
+python train.py
+```
+
+预期结果：准确率 **99.2%~99.5%**，GPU 训练时间 **< 20秒**。

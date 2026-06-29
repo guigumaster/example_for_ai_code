@@ -1,0 +1,16 @@
+# MNIST Digit Recognizer 配置 (CNN + GPU)
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "cnn"
+  batch_size: 256
+  epochs: 12
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  random_state: 42
+
+training:
+  normalize: true
