@@ -1,0 +1,102 @@
+Let me start by examining the project structure and the previous run log to understand what went wrong.
+
+The log shows the previous run was fully successful. Now let me read all the source code files to understand the project and optimize it.
+
+Now let me read the remaining source files.
+
+Now I have a complete picture. The previous run was successful. The user wants me to **optimize the CNN and GPU performance**. Let me analyze the code to find optimization opportunities and then implement improvements.
+
+Key optimizations I'll make:
+1. **AMP (Automatic Mixed Precision)** — significantly speeds up GPU training by using float16 where possible
+2. **Best checkpoint saving** — save the best model by val accuracy, not just final
+3. **Gradient clipping** — stabilize training
+4. **Professionally-managed DataLoader** — adaptive num_workers, prefetch_factor
+5. **Better data augmentation** — use torchvision transforms instead of manual flip
+6. **Early stopping** — prevent overfitting
+7. **Proper test phase** — separate test split for final evaluation
+8. **Fix clean evaluation path** in train.py
+
+Let me start implementingNow let me update the dataset module with better transforms and a test splitNow update the data module's __init__.py and then rewrite train.py with all the improvements
+
+Now rewrite train.py with proper evaluation, test loading, and cleaner code
+
+Now let me create a test split script and a validation/test scriptNow let me create the validate.py and test.py scriptsNow let me rewrite the run.sh with all the improvements and proper test-evaluation pipelineNow let me do a syntax check on all Python files before running
+
+All syntax checks pass. Now let me run the full pipeline to test
+
+
+
+Let me now run the full pipeline
+
+There's a PyTorch API compatibility issue. Let me fix the AMP calls to be compatible with PyTorch 2.6Let me read the current state of the file to make precise edits
+
+Now I can see the full file. Let me fix all the AMP API calls to be compatible with PyTorch 2.6
+
+Let me verify syntax and re-run
+
+
+
+All syntax checks pass. Let me re-run the pipeline
+
+
+
+The issue is with the torchvision transforms API expecting different shapes for numpy vs tensor inputs. Let me fix the dataset.py
+
+
+
+Let me verify the fix and re-run
+
+
+
+The full pipeline ran successfully! Let me fix the FutureWarning to clean up the outputNo more FutureWarnings. Let me run a quick verification of the CNN training to confirm clean output
+
+
+
+The training loop still directly uses `_cuda_autocast()`. Let me fix it to use the helper method
+
+
+
+No warnings! Let me do a final full-pipeline run
+
+
+
+All 6 steps ran successfully with **zero errors and zero warnings**! Here's a complete summary of all the changes and results:
+
+---
+
+## 📋 优化总结
+
+### 新增文件
+
+| 文件 | 说明 |
+|---|---|
+| `scripts/split_test.py` | 从 val.csv 分层采样拆分出 test.csv（50/50 分层拆分，保证各类别比例一致） |
+| `scripts/evaluate.py` | 独立的验证/测试评估脚本，支持 `--mode val/test`，使用 DataLoader 精确评估 |
+
+### 修改文件
+
+| 文件 | 变更 |
+|---|---|
+| `src/models/cnn_model.py` | **核心优化** — AMP 混合精度 (float16)、梯度裁剪 (max_norm=1.0)、最佳 Checkpoint 保存、早停 (patience=5) |
+| `src/data/dataset.py` | torchvision 专业数据增强（随机仿射±10°旋转/±10%平移/±10%缩放）、自适应 num_workers、prefetch_factor=2 |
+| `src/data/__init__.py` | 导出新增函数 `load_mnist_data_single`、`create_test_loader` |
+| `train.py` | 新增 `--mode` (train/evaluate/test)、`--load-path`、`--no-amp`、`--test-csv` 参数；支持独立的数据集路径 |
+| `run_log/run.sh` | **6 步全流程**：环境检查 → 测试集拆分 → 安装依赖 → CNN 训练 → 数据增强训练 → RF Baseline → 验证 → 测试 |
+
+### 性能结果对比
+
+| 模型 | 验证集准确率 | 测试集准确率 | 训练时间 |
+|---|---|---|---|
+| **CNN (无增强)** | **99.48%** | **99.24%** | 22.97s |
+| **CNN (带增强)** | **99.55%** | — | 22.25s |
+| **Random Forest** | 96.43% | — | 3.82s |
+
+### 核心技术优化
+
+1. **AMP 混合精度 (float16)** — 利用 NVIDIA H20 GPU 的自动混合精度，在保持精度的情况下加速训练
+2. **梯度裁剪 (max_norm=1.0)** — 防止梯度爆炸，稳定训练过程
+3. **最佳 Checkpoint 保存** — 不是保存最后 epoch，而是保存验证准确率最高的模型
+4. **早停 (patience=5)** — 验证准确率连续 5 轮不提升则自动停止，防止过拟合
+5. **自适应数据加载** — 自动选择最优 num_workers(`min(max(2, cpus//4), 4)`)，启用 prefetch_factor=2
+6. **torchvision 数据增强** — 使用 RandomAffine (旋转±10°、平移±10%、缩放±10%)
+7. **训练/验证/测试三阶段** — 从 val.csv 分层拆分出独立的 test.csv，确保测试集在最终评估前完全隔离

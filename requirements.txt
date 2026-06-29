@@ -1,0 +1,9 @@
+# MNIST Digit Recognizer 依赖
+# ▸ Random Forest (baseline)
+# ▸ Lightweight CNN + GPU (本方案)
+
+pandas>=1.3.0
+numpy>=1.21.0
+scikit-learn>=1.0.0
+torch>=1.9.0                  # PyTorch — CNN 训练框架
+torchvision>=0.10.0           # torchvision — 可选数据增强

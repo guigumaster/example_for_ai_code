@@ -1,0 +1,26 @@
+# ═══════════════════════════════════════════════════════════
+# MNIST Digit Recognizer 配置
+# 支持 Random Forest (baseline) 与 Lightweight CNN + GPU
+# ═══════════════════════════════════════════════════════════
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "cnn"                   # 可选: "random_forest" / "cnn"
+  # ── Random Forest 参数 ──
+  n_estimators: 100
+  random_state: 42
+
+# ── 轻量级 CNN 参数 ──
+cnn:
+  epochs: 15                    # 训练轮数（预期 15 epoch 内收敛至 99%+）
+  batch_size: 64                # 批次大小
+  learning_rate: 0.001          # Adam 初始学习率
+  weight_decay: 0.0001          # L2 正则化系数
+  augment: false                # 是否启用数据增强（随机水平翻转）
+  save_path: "models/mnist_cnn.pth"
+
+training:
+  normalize: true               # 是否将像素值归一化到 [0, 1]
