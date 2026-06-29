@@ -1,0 +1,80 @@
+Now I have a clear picture of the project. Let me also check the CSV data format briefly:
+
+Now I have a complete understanding. Let me implement the full solution. I'll create the `src/data/` module, the CNN model, update the training script, and create the run script.
+
+First, let me create the data directory:
+
+Now let me create the PyTorch MNIST DatasetNow create the LeNet-5 style CNN model with GPU supportNow update the models `__init__.py` to export the CNN model:
+
+Now update the config to include CNN configuration:
+
+Now update requirements.txt with PyTorch dependencies:
+
+Now rewrite `train.py` to use CNN with GPU support as the primary modelNow create the `run_log/run.sh` execution script:
+
+Make the run script executable and verify the final file structure:
+
+Let me verify the key files are correct and ensure `pyyaml` is in requirements:
+
+Let me do a final verification of all the changed filesLet me also verify the baseline files were NOT modified (as required):
+
+
+
+所有修改已完成。以下是对本项目所做的全部变更总结：
+
+---
+
+## 变更总结
+
+### 📁 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | 数据加载模块，提供 `load_mnist_data`（旧接口兼容）和 `get_dataloaders`（PyTorch接口） |
+| `src/data/mnist_dataset.py` | PyTorch `MNISTDataset` 类，支持数据增强（随机旋转±10°、随机平移±10%） |
+| `src/models/cnn_model.py` | LeNet-5 风格CNN模型定义 + `CNNClassifier` 封装类（含GPU自动检测） |
+| `run_log/run.sh` | 全流程执行脚本（环境检查→安装依赖→Baseline训练→CNN训练→结果汇总） |
+
+### 📝 修改文件
+
+| 文件 | 变更内容 |
+|------|----------|
+| `train.py` | 完全重写：支持 `--model cnn/rf` 参数选择，默认使用CNN + GPU；支持 `--epochs`、`--batch-size` 命令行覆盖；集成YAML配置加载 |
+| `src/models/__init__.py` | 新增导出 `LeNet5CNN` 和 `CNNClassifier` |
+| `configs/config.yaml` | 新增 `model.cnn` 配置段（epochs=20, batch_size=64, lr=0.001, dropout=0.5） |
+| `requirements.txt` | 新增 `torch`, `torchvision`, `pyyaml` 依赖 |
+
+### ✅ 保持不变的基准文件
+- `README.md` — 未修改
+- `baseline.md` — 未修改
+- `scripts/split_data.py` — 未修改
+- `src/models/classifier.py` — 未修改（保留完整旧代码）
+- `src/utils/metrics.py` — 未修改
+
+---
+
+### 🏗️ LeNet-5 CNN 架构
+
+```
+Input: 1×28×28
+  Conv2d(1→6, k=5, pad=2) → BatchNorm → ReLU → MaxPool(2×2)  → 6×14×14
+  Conv2d(6→16, k=5)       → BatchNorm → ReLU → MaxPool(2×2)  → 16×5×5
+  Flatten → Linear(400→120) → Dropout(0.5) → ReLU
+  Linear(120→84)           → Dropout(0.5) → ReLU
+  Linear(84→10)            → Output
+```
+
+### 🚀 执行命令
+
+```bash
+# 一键全流程运行（推荐）
+bash /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/dde49cba-8364-4377-8836-081f8bfd586d/example_for_ai_code/code/f7f3a537-b980-4468-bf11-4976a7d51e60/example_for_ai_code/run_log/run.sh
+
+# 或直接训练CNN（默认20 epochs）
+python3 /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/dde49cba-8364-4377-8836-081f8bfd586d/example_for_ai_code/code/f7f3a537-b980-4468-bf11-4976a7d51e60/example_for_ai_code/train.py --model cnn --epochs 20 --batch-size 64
+
+# 运行Baseline对比
+python3 .../train.py --model random_forest
+```
+
+预期验证准确率从 **96.36%**（Random Forest）提升至 **99.2%~99.5%**（CNN + GPU）。

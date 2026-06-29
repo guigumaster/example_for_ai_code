@@ -1,0 +1,21 @@
+# MNIST Digit Recognizer 配置 (v2)
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+model:
+  name: "cnn"  # "random_forest" | "cnn"
+  # Random Forest参数
+  n_estimators: 100
+  random_state: 42
+  # CNN参数
+  cnn:
+    num_classes: 10
+    learning_rate: 0.001
+    dropout_rate: 0.5
+    batch_size: 64
+    epochs: 20
+    num_workers: 2
+training:
+  normalize: true
