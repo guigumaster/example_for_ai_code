@@ -1,0 +1,19 @@
+# MNIST Digit Recognizer 依赖
+
+# 基础依赖
+pandas>=1.3.0
+numpy>=1.21.0
+scikit-learn>=1.0.0
+
+# 数据增强
+albumentations>=1.3.0
+
+# SHAP 归因分析
+shap>=0.41.0
+
+# 图像特征提取
+scikit-image>=0.19.0
+opencv-python>=4.5.0
+
+# 可视化
+matplotlib>=3.4.0

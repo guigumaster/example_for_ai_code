@@ -1,0 +1,52 @@
+# MNIST Digit Recognizer - 三阶段优化配置
+
+data:
+  original:
+    train_path: "data/original/train.csv"
+    val_path: "data/original/val.csv"
+  augmented:
+    train_path: "data/augmented/train.csv"
+    val_path: "data/augmented/val.csv"
+
+model:
+  name: "random_forest"
+  n_estimators: 100
+  random_state: 42
+
+training:
+  normalize: true
+
+augmentation:
+  # 第一阶段: 在线数据增强参数
+  rotate_limit: 15
+  elastic_alpha: 1.0
+  elastic_sigma: 50
+  shift_limit: 0.1
+  scale_limit: 0.1
+  noise_var_limit: 0.05
+  augment_factor: 0.3   # 增强倍率 (生成原始样本数 * factor 的增强样本, 减少计算量)
+
+shap_analysis:
+  # 第二阶段: SHAP 归因分析参数
+  background_size: 50
+  top_k_pixels: 100
+  n_explain_samples: 200
+
+feature_engineering:
+  # 第三阶段: 特征工程参数
+  hog:
+    pixels_per_cell: [4, 4]
+    cells_per_block: [2, 2]
+    orientations: 9
+  region_density:
+    grid_size: 4
+  neighborhood:
+    radius: 1
+  shap_weighted:
+    confusing_classes: [3, 5, 8, 9]
+    top_k_per_class: 20
+
+output:
+  results_dir: "outputs/results"
+  figures_dir: "outputs/figures"
+  models_dir: "outputs/models"
