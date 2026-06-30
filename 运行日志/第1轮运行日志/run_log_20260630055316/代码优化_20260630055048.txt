@@ -1,0 +1,47 @@
+Let me read all the source files to understand the current implementationNow I have a clear picture of the project. Let me implement the CNN + GPU improvement. I need to:
+
+1. Create `src/data/` module (referenced but missing)
+2. Rewrite `src/models/classifier.py` with LeNet-5 CNN
+3. Update `train.py` with PyTorch training pipeline
+4. Update configs, requirements, and create `run.sh`
+
+Let's startLet me check the data format firstNow I have full understanding. Let me implement all the changesNow update `train.py` for the CNN training pipeline
+
+Now create the `run.sh` with complete pipeline commandsLet me do a final verification of all modified files
+
+所有代码修改和新增已完成。以下是完整的变更总结：
+
+---
+
+## 📋 变更总结
+
+### ✅ 新增文件
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | **PyTorch 数据加载模块** — `MnistDataset` 类将 784 维 CSV 数据重塑为 `(1,28,28)` 格式，支持 `DataLoader` 批量加载与 `pin_memory` 加速 |
+| `run_log/run.sh` | **完整流水线脚本** — 环境准备 → 安装依赖 → CUDA 检查 → 多组超参训练 → 最终评估 |
+
+### ✅ 修改文件
+| 文件 | 变更内容 |
+|------|---------|
+| `src/models/classifier.py` | **Random Forest → CNN (LeNet-5)** — 2个卷积层 + 3个全连接层，支持 CUDA 自动切换，包含 `train()`/`evaluate()`/`predict()` 完整接口 |
+| `src/models/__init__.py` | 导出从 `RandomForestClassifierModel` 更新为 `CNNClassifier, CNNClassifierModel` |
+| `train.py` | **全新训练脚本** — 支持 `argparse` (epochs/batch_size/lr/device)，加载 YAML 配置，PyTorch 训练循环 + 逐 epoch 输出 loss/acc |
+| `configs/config.yaml` | 配置更新为 CNN 参数：epochs=15, batch_size=64, lr=0.001, device=auto |
+| `requirements.txt` | 新增 `torch>=1.10.0` 和 `pyyaml>=5.4.0` |
+
+### 🚫 未修改（按需求）
+- `README.md` — 基础说明文件，未改动
+- `baseline.md` — Baseline 记录文件，未改动
+- `src/utils/metrics.py` — 评估打印工具保持兼容
+
+### 🏗 模型架构 (LeNet-5)
+```
+Input: (batch, 1, 28, 28)
+  → Conv2D(1→6, 5×5, padding=2) + ReLU + AvgPool2D(2×2)     # (6,14,14)
+  → Conv2D(6→16, 5×5) + ReLU + AvgPool2D(2×2)                # (16,5,5)
+  → Flatten → FC(400→120) + ReLU → FC(120→84) + ReLU → FC(84→10)
+```
+
+### ▶ 后续执行
+直接运行 `run_log/run.sh` 即可自动执行完整的训练流水线（安装依赖 → CUDA 检查 → 训练 → 多超参对比 → 最终评估）。

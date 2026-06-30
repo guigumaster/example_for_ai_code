@@ -1,0 +1,22 @@
+# MNIST Digit Recognizer 配置 (CNN + CUDA)
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+  test_path: "data/test.csv"        # 测试集 (由 split_data.py 生成)
+
+model:
+  name: "cnn_lenet5"
+  num_classes: 10
+  dropout_rate: 0.3                 # Dropout 正则化强度
+
+training:
+  epochs: 15
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001              # L2 正则化系数
+  normalize: true
+  device: "auto"                    # "auto" -> cuda if available else cpu, or force "cuda"/"cpu"
+  early_stop_patience: 5            # 早停耐心值 (0=禁用)
+
+checkpoint_dir: "checkpoints"       # 模型保存目录
