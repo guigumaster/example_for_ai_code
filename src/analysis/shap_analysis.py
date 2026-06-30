@@ -172,3 +172,93 @@ def get_discriminative_pixels(shap_values, class_idx, background_shap_values=Non
 
     pos_pixels = np.argsort(np.abs(discriminative))[::-1][:top_k]
     return pos_pixels
+
+
+# ========== 第四阶段: 样本级难易度评估 ==========
+
+def compute_sample_difficulty(shap_values, pooling='mean'):
+    """
+    基于 SHAP 幅值 (|SHAP|) 计算每个样本的难易度分数
+
+    核心思路:
+      如果一个样本的 SHAP 幅值整体较大, 说明模型对该样本的预测
+      高度依赖于某些特征的贡献, 通常意味着该样本处于决策边界附近
+      或特征模式复杂, 属于 "难例"。
+
+    Args:
+        shap_values: SHAP 值 (n_samples, n_features, n_classes)
+        pooling: 聚合方式
+            'mean' - 对所有类别和特征取平均 SHAP 绝对值
+            'max'  - 取所有类别和特征的最大 SHAP 绝对值
+            'sum'  - 取所有类别和特征的 SHAP 绝对值之和
+
+    Returns:
+        difficulty_scores: shape (n_samples,), 值越大表示样本越难
+    """
+    # 对特征维度和类别维度聚合
+    abs_shap = np.abs(shap_values)  # (n_samples, n_features, n_classes)
+
+    if pooling == 'mean':
+        scores = abs_shap.mean(axis=(1, 2))
+    elif pooling == 'max':
+        scores = abs_shap.max(axis=(1, 2))
+    elif pooling == 'sum':
+        scores = abs_shap.sum(axis=(1, 2))
+    else:
+        raise ValueError(f"Unknown pooling method: {pooling}, use 'mean', 'max', or 'sum'")
+
+    return scores
+
+
+def identify_hard_samples(difficulty_scores, percentile=70):
+    """
+    根据难易度分数识别难例样本
+
+    Args:
+        difficulty_scores: shape (n_samples,), 样本难易度分数
+        percentile: 百分位数阈值, 高于此阈值的样本被视为难例
+
+    Returns:
+        hard_mask: bool array, shape (n_samples,), 难例为 True
+        threshold: 使用的阈值
+    """
+    threshold = np.percentile(difficulty_scores, percentile)
+    hard_mask = difficulty_scores >= threshold
+    return hard_mask, threshold
+
+
+def resample_hard_samples(X, y, difficulty_scores, hard_mask, multiplier=2.0, random_state=42):
+    """
+    对难例进行重采样 (过采样), 使模型在训练中更关注难例
+
+    Args:
+        X: 特征矩阵 (n_samples, n_features)
+        y: 标签 (n_samples,)
+        difficulty_scores: 难易度分数
+        hard_mask: 难例掩码
+        multiplier: 难例重采样倍率
+        random_state: 随机种子
+
+    Returns:
+        X_resampled, y_resampled: 重采样后的数据集
+        resample_weights: 每个原始样本的采样权重
+    """
+    rng = np.random.RandomState(random_state)
+    n = len(X)
+
+    # 计算每个样本的权重
+    resample_weights = np.ones(n, dtype=np.float32)
+    resample_weights[hard_mask] = multiplier
+
+    # 基于权重进行重采样 (保持总样本数大致不变)
+    n_total = int(np.sum(resample_weights))
+    indices = rng.choice(n, size=n_total, p=resample_weights / resample_weights.sum())
+
+    X_resampled = X[indices]
+    y_resampled = y[indices]
+
+    hard_count = hard_mask.sum()
+    print(f"  Hard samples: {hard_count}/{n} ({100*hard_count/n:.1f}%)")
+    print(f"  Resampled dataset size: {len(X_resampled)} (multiplier={multiplier:.1f})")
+
+    return X_resampled, y_resampled, resample_weights

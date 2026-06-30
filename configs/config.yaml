@@ -46,6 +46,43 @@ feature_engineering:
     confusing_classes: [3, 5, 8, 9]
     top_k_per_class: 20
 
+phase4_difficulty_analysis:
+  # 第四阶段: 样本级难易度评估参数
+  difficulty_percentile: 70      # SHAP幅值排名前百分之多少定义为"难例"
+  hard_sample_multiplier: 2.0    # 难例在训练中的重采样倍率
+  shap_magnitude_pooling: "mean" # 聚合方式: mean / max / sum
+
+phase4_lightgbm:
+  # 第四阶段: LightGBM 参数
+  num_leaves: 31
+  learning_rate: 0.05
+  n_estimators: 500
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 0.1
+  random_state: 42
+  class_weight: "balanced"
+  early_stopping_rounds: 50
+  # 类别自适应权重 (手工微调, 针对易混淆数字 3/5/8/9 提升)
+  custom_class_weights:
+    0: 1.0
+    1: 1.0
+    2: 1.0
+    3: 1.5
+    4: 1.0
+    5: 1.5
+    6: 1.0
+    7: 1.0
+    8: 1.5
+    9: 1.5
+
+phase4_threshold_calibration:
+  # 第四阶段: 阈值校准参数
+  confusing_digits: [3, 5, 8, 9]
+  threshold_search_range: [0.3, 0.4, 0.5, 0.6, 0.7]
+
 output:
   results_dir: "outputs/results"
   figures_dir: "outputs/figures"

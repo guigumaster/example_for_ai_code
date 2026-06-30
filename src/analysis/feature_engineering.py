@@ -261,3 +261,97 @@ def extract_multi_scale_features(X):
     f7 = extract_region_density_features(X, grid_size=7)    # 49
     f14 = extract_region_density_features(X, grid_size=14)  # 196
     return np.hstack([f4, f7, f14])
+
+
+# ========== 第四阶段: 阈值校准 ==========
+
+def calibrate_class_thresholds(model, X_val, y_val, confusing_classes, thresholds):
+    """
+    阈值校准: 对易混淆类别调整决策阈值, 最大化 F1 或准确率
+
+    对于多分类问题, 对每个易混淆类别, 调整其概率阈值:
+    当该类别的预测概率超过阈值时, 才判定为该类别;
+    否则, 选择次优类别。
+
+    Args:
+        model: 训练好的模型 (需有 predict_proba 方法)
+        X_val: 验证集特征
+        y_val: 验证集标签
+        confusing_classes: 需要校准的易混淆类别列表
+        thresholds: 候选阈值列表
+
+    Returns:
+        best_thresholds: dict {class: best_threshold}
+        calibration_improvement: dict {class: {original_f1, best_f1, best_threshold}}
+    """
+    from sklearn.metrics import f1_score
+
+    proba = model.predict_proba(X_val)
+    y_pred_default = model.predict(X_val)
+    original_f1_per_class = f1_score(y_val, y_pred_default, average=None)
+
+    best_thresholds = {}
+    calibration_improvement = {}
+
+    for cls in confusing_classes:
+        best_f1 = 0.0
+        best_thr = 0.5
+
+        for thr in thresholds:
+            # 应用阈值: 如果该类概率 >= thr, 预测为该类; 否则选次高概率类别
+            y_pred_calibrated = y_pred_default.copy()
+            for i in range(len(y_val)):
+                if proba[i, cls] >= thr:
+                    y_pred_calibrated[i] = cls
+                else:
+                    # 排除该类后选最高概率
+                    proba_i = proba[i].copy()
+                    proba_i[cls] = -1.0
+                    y_pred_calibrated[i] = np.argmax(proba_i)
+
+            f1_cls = f1_score(y_val, y_pred_calibrated, average=None)[cls]
+            if f1_cls > best_f1:
+                best_f1 = f1_cls
+                best_thr = thr
+
+        best_thresholds[cls] = best_thr
+        calibration_improvement[cls] = {
+            'original_f1': original_f1_per_class[cls],
+            'best_f1': best_f1,
+            'best_threshold': best_thr,
+            'improvement': best_f1 - original_f1_per_class[cls]
+        }
+
+        print(f"  Class {cls}: original F1={original_f1_per_class[cls]:.4f}, "
+              f"calibrated F1={best_f1:.4f} (threshold={best_thr:.2f}, "
+              f"improvement={best_f1 - original_f1_per_class[cls]:+.4f})")
+
+    return best_thresholds, calibration_improvement
+
+
+def apply_threshold_calibration(proba, best_thresholds):
+    """
+    在预测时应用阈值校准
+
+    Args:
+        proba: 预测概率矩阵 (n_samples, n_classes)
+        best_thresholds: dict {class: threshold} 校准阈值
+
+    Returns:
+        y_pred: 校准后的预测标签
+    """
+    y_pred = np.argmax(proba, axis=1)
+
+    for cls, thr in best_thresholds.items():
+        for i in range(len(proba)):
+            if proba[i, cls] >= thr:
+                y_pred[i] = cls
+            # 如果 y_pred[i] 原本就是 cls, 保持不变
+            # 如果原本不是 cls, 检查是否应该改为 cls
+            elif y_pred[i] == cls:
+                # 默认预测为该类但概率不够, 选次高
+                proba_i = proba[i].copy()
+                proba_i[cls] = -1.0
+                y_pred[i] = np.argmax(proba_i)
+
+    return y_pred

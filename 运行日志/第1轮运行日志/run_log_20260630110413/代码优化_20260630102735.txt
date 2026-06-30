@@ -1,0 +1,94 @@
+Let me read the key files to understand the projectNow let me read all the source filesNow I have a thorough understanding of the project. Let me implement the improvement scheme step by step.
+
+Now I have complete understanding. Let me implement all the changes systematically.
+
+**Step 1: Update requirements.txt**Step 2: Update config.yaml**
+
+The YAML got corrupted with literal `\n`. Let me rewrite it properly.
+
+**Step 3: Update src/models/classifier.py - Add LightGBM model**
+
+
+
+**Step 4: Update src/models/__init__.py**
+
+**Step 5: Add sample-level difficulty analysis to shap_analysis.py**
+
+
+
+**Step 6: Update src/analysis/__init__.py**
+
+
+
+
+
+**Step 7: Add class-adaptive weighting & threshold calibration to feature_engineering.py**
+
+
+
+**Step 8: Update src/analysis/__init__.py to export new functions**
+
+
+
+
+
+**Step 9: Add visualization functions for Phase 4**
+
+**Step 10: Update src/visualization/__init__.py**
+
+
+
+**Step 11: Update train.py - Add Phase 4 (the main new code)**
+
+**Step 12: Create run.sh with execution commands**
+
+
+
+Let me verify the final project structure and key file contents所有代码修改完成且语法检查通过。以下是完整的修改总结：
+
+---
+
+## 修改总结
+
+### 新增功能模块
+
+| 模块 | 文件 | 新增内容 |
+|------|------|---------|
+| **模型** | `src/models/classifier.py` | 新增 `LightGBMClassifierModel` 类，支持类别加权、早停、自定义权重 |
+| **难例分析** | `src/analysis/shap_analysis.py` | 新增 `compute_sample_difficulty()`、`identify_hard_samples()`、`resample_hard_samples()` |
+| **特征工程** | `src/analysis/feature_engineering.py` | 新增 `calibrate_class_thresholds()`、`apply_threshold_calibration()` |
+| **可视化** | `src/visualization/plot_utils.py` | 新增 `plot_sample_difficulty_distribution()`、`plot_hard_samples_examples()`、`plot_calibrated_f1_comparison()`、`plot_phase4_comparison()` |
+| **执行脚本** | `run_log/run.sh` | 完整四阶段 Shell 执行脚本 |
+
+### 修改的文件
+
+| 文件 | 修改内容 |
+|------|---------|
+| `train.py` | **重写** - 保留原 3 阶段 + 新增 **第四阶段**（4 种实验方案对比） |
+| `configs/config.yaml` | 新增 `phase4_difficulty_analysis`、`phase4_lightgbm`、`phase4_threshold_calibration` 配置段 |
+| `src/analysis/__init__.py` | 导出所有新增函数 |
+| `src/models/__init__.py` | 导出 `LightGBMClassifierModel` |
+| `src/visualization/__init__.py` | 导出所有新增可视化函数 |
+| `requirements.txt` | 新增 `lightgbm>=4.0.0` |
+
+### 第四阶段四组对比实验设计
+
+| 方案 | 描述 |
+|------|------|
+| **A**: LightGBM baseline | 使用增强数据训练的 LightGBM（无特殊优化） |
+| **B**: LightGBM + ClassWeight | 对易混淆数字(3/5/8/9)手动提权 1.5x |
+| **C**: LightGBM + HardResample | 基于 SHAP 幅值识别的难例类别过采样 |
+| **D**: LightGBM + FullOpt + Calib | 类别加权 + 难例重采样 + **阈值校准**（最终方案） |
+
+### 运行方式
+
+```bash
+# 方法1: 使用 run.sh (推荐)
+bash /inspire/cpfs/.../example_for_ai_code/run_log/run.sh
+
+# 方法2: 直接运行
+cd /inspire/cpfs/.../example_for_ai_code
+python train.py
+```
+
+`run.sh` 会自动完成：环境检查 → 安装依赖 → 数据准备 → 运行四阶段训练 → 结果验证 → 摘要输出。
