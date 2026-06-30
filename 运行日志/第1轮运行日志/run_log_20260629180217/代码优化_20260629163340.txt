@@ -1,0 +1,81 @@
+Let me read all the important source files.
+
+Now I have a full understanding of the project. Let me read the baseline.md for reference tooNow I have a thorough understanding of the project. Let me implement the XGBoost-based stacking ensemble. I'll create new files and modify existing ones.
+
+**Plan:**
+1. Create `src/data/spatial_features.py` - 56-dim spatial aggregation features
+2. Create `src/models/stacking_ensemble.py` - Stacking ensemble with XGB/LGBM/RF + LR meta-learner
+3. Update `src/data/__init__.py` and `src/models/__init__.py`
+4. Create `train_stacking.py` - Stacking training pipeline
+5. Update `train.py` - Add stacking mode
+6. Update `requirements.txt` - Add xgboost, lightgbm
+7. Create `run_log/run.sh`
+
+Now let me create the dedicated stacking training pipeline:
+
+Now update `train.py` to add the stacking mode:
+
+Now update `requirements.txt` and create `run.sh`:
+
+Let me make the run.sh executable and verify all files are consistentLet me verify the final state of all modified and new files:
+
+所有修改已完成。以下是完整的变更汇总：
+
+---
+
+## 变更汇总
+
+### 新增文件（3个）
+
+| 文件 | 说明 |
+|------|------|
+| **`src/data/spatial_features.py`** | 56维空间区域聚合特征模块。将28×28图像划分为8行×7列的不均匀网格（图像中央区域更细粒度），每区域计算特征重要性加权平均像素强度 |
+| **`src/models/stacking_ensemble.py`** | Stacking集成模型核心。包含：3个基模型(XGBoost+LightGBM+RF)→5折OOF预测→30维概率特征+56维空间特征→86维meta输入→Logistic Regression(L2)二级学习器。提供完整的 `StackingEnsembleModel` 类和 `train_stacking_pipeline` 便捷函数 |
+| **`train_stacking.py`** | Stacking训练入口，支持4种模式：`stacking`(仅训练)、`compare`(对比基线)、`optimize`(超参数搜索)、`compare_all`(完整流程) |
+
+### 修改文件（4个）
+
+| 文件 | 变更 |
+|------|------|
+| **`src/data/__init__.py`** | 新增 spatial_features 模块的导出 |
+| **`src/models/__init__.py`** | 新增 StackingEnsembleModel, train_stacking_pipeline 的导出 |
+| **`train.py`** | 新增 `--mode stacking` 选项，调用 `train_stacking` 入口 |
+| **`requirements.txt`** | 追加 `xgboost>=1.7.0`, `lightgbm>=3.3.0` |
+
+### Shell命令脚本
+
+| 文件 | 说明 |
+|------|------|
+| **`run_log/run.sh`** | 完整执行流程：环境安装→原始基线→增强基线→V2对比实验→优化RF→**Stacking集成**→Stacking对比实验→超参数搜索→全汇总实验→结果索引 |
+
+### 改进方案核心架构
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  输入: 784维像素 (归一化到 [0,1])                          │
+├─────────────────────────────────────────────────────────┤
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐              │
+│  │ XGBoost  │  │ LightGBM │  │ Random   │  ← 基模型     │
+│  │ (300树)  │  │ (300树)  │  │ Forest   │              │
+│  │          │  │          │  │ (300树)  │              │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘              │
+│       │             │             │                     │
+│       └──────────┬──┴─────────────┘                     │
+│                  ▼                                       │
+│          30维 OOF 概率 (3×10)                             │
+│                  +                                       │
+│   ┌─────────────────────────────┐                       │
+│   │ 56维空间聚合特征 (8×7网格)   │  ← 基于特征重要性加权    │
+│   └──────────────┬──────────────┘                       │
+│                  ▼                                       │
+│          86维 Meta 特征                                   │
+│                  │                                       │
+│                  ▼                                       │
+│  ┌──────────────────────────────────────┐               │
+│  │ Logistic Regression (L2正则)          │  ← 二级学习器 │
+│  │ C搜索范围[0.01, 0.1, 0.5, 1, 2, 5, 10]│              │
+│  └──────────────────┬───────────────────┘               │
+│                     ▼                                    │
+│              最终预测 (10类概率)                          │
+└─────────────────────────────────────────────────────────┘
+```

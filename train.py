@@ -1,11 +1,12 @@
 """
 MNIST Digit Recognizer - 训练入口
 
-支持四种模式:
+支持五种模式:
   - baseline:      在原始数据上训练基线 RandomForest 模型
   - augmented:     在增强数据上训练 RandomForest 模型
   - optimized:     在合并数据上训练优化模型（每类别特征选择）
   - compare:       完整对比实验（含归因分析、特征选择、模型优化）
+  - stacking:      XGBoost多策略交叉验证Stacking集成学习方案
 """
 
 import sys
@@ -105,14 +106,27 @@ def train_optimized():
     return results['accuracy']
 
 
+def train_stacking():
+    """Stacking 集成模型训练入口"""
+    print("=" * 50)
+    print("MNIST Digit Recognizer - Stacking Ensemble")
+    print("=" * 50)
+    from train_stacking import main as stacking_main
+    # 传入空参数列表，让 stacking_main 使用默认参数
+    import sys as _sys
+    _sys.argv = ['train_stacking.py', '--mode', 'stacking']
+    stacking_main()
+
+
 def main():
     import argparse
 
     parser = argparse.ArgumentParser(description='MNIST Digit Recognizer')
     parser.add_argument('--mode', type=str, default='baseline',
-                        choices=['baseline', 'augmented', 'optimized', 'compare'],
+                        choices=['baseline', 'augmented', 'optimized', 'compare', 'stacking'],
                         help='运行模式: baseline(原始数据), augmented(增强数据), '
-                             'optimized(合并数据优化), compare(完整对比实验)')
+                             'optimized(合并数据优化), compare(完整对比实验), '
+                             'stacking(XGBoost多策略Stacking集成)')
     args = parser.parse_args()
 
     if args.mode == 'compare':
@@ -123,6 +137,8 @@ def main():
         train_optimized()
     elif args.mode == 'augmented':
         train_augmented()
+    elif args.mode == 'stacking':
+        train_stacking()
     else:
         train_baseline()
 

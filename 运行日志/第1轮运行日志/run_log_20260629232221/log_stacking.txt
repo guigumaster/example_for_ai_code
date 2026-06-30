@@ -1,0 +1,145 @@
+======================================================================
+  XGBoost Multi-Strategy Cross-Validation Stacking Ensemble
+  MNIST Digit Recognizer
+======================================================================
+
+  Mode:     stacking
+  Fold:     5
+  LR C:     1.0
+  Root:     /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code
+
+======================================================================
+[Data Loading] Loading All Datasets
+======================================================================
+  original: train=33600, val=8400, test=0
+  augmented: train=72000, val=18000, test=10000
+  Combined data: 105600 train samples (original=33600, augmented=72000), 8400 val, 10000 test
+
+======================================================================
+[Attribution] Feature Importance Analysis
+======================================================================
+
+--- Global Importance (Original Data) ---
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/global_importance_stacking.png
+[Save] Retention curve saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/retention_curve_stacking.png
+
+--- Per-Class Importance ---
+
+  Computing per-class importance for 10 classes...
+    Class 0: done (top pixel importance=0.047958)
+    Class 1: done (top pixel importance=0.031813)
+    Class 2: done (top pixel importance=0.022685)
+    Class 3: done (top pixel importance=0.021380)
+    Class 4: done (top pixel importance=0.029636)
+    Class 5: done (top pixel importance=0.022749)
+    Class 6: done (top pixel importance=0.032527)
+    Class 7: done (top pixel importance=0.027795)
+    Class 8: done (top pixel importance=0.021985)
+    Class 9: done (top pixel importance=0.018324)
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/stacking_importance_digit_3.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/stacking_importance_digit_5.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/stacking_importance_digit_8.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/stacking_importance_digit_9.png
+
+======================================================================
+[Stacking] Training Stacking Ensemble Model
+======================================================================
+
+  Training data: combined (105600 samples)
+  Validation:    original val (8400 samples)
+  Test:          augmented test (10000 samples)
+  Features:      784 raw pixels → 30 (probs) + 56 (spatial) = 86 meta dims
+  Base models:   XGBoost, LightGBM, Random Forest
+  CV folds:      5
+  Meta learner:  Logistic Regression (L2, C=1.0)
+======================================================================
+  XGBoost Multi-Strategy CV Stacking Ensemble
+======================================================================
+  Training samples: 105600
+  CV folds:         5
+  Base models:      XGBoost, LightGBM, Random Forest
+  Spatial features: Yes (56-dim)
+  Meta model:       Logistic Regression (L2, C=1.0)
+  Meta input dim:   86
+
+[Step 1] Generating OOF predictions for base models...
+----------------------------------------
+
+  --- XGB ---
+    [XGB] Fold 1/5  train=84480, val=21120
+    [XGB] Fold 2/5  train=84480, val=21120
+    [XGB] Fold 3/5  train=84480, val=21120
+    [XGB] Fold 4/5  train=84480, val=21120
+    [XGB] Fold 5/5  train=84480, val=21120
+
+  --- LGB ---
+    [LGB] Fold 1/5  train=84480, val=21120
+    [LGB] Fold 2/5  train=84480, val=21120
+    [LGB] Fold 3/5  train=84480, val=21120
+    [LGB] Fold 4/5  train=84480, val=21120
+    [LGB] Fold 5/5  train=84480, val=21120
+
+  --- RF ---
+    [RF] Fold 1/5  train=84480, val=21120
+    [RF] Fold 2/5  train=84480, val=21120
+    [RF] Fold 3/5  train=84480, val=21120
+    [RF] Fold 4/5  train=84480, val=21120
+    [RF] Fold 5/5  train=84480, val=21120
+
+[Step 2] Computing spatial region aggregation features (56-dim)...
+----------------------------------------
+  Meta train shape: (105600, 86) (30 probs + 56 spatial)
+  Meta test shape:  (10000, 86)
+
+[Step 3] Training Meta Learner: Logistic Regression (L2)...
+----------------------------------------
+  Meta train accuracy: 0.9810 (98.10%)
+  Meta model weights shape: (10, 86)
+  Meta model intercept shape: (10,)
+
+  Total training time: 3728.10s
+
+[Evaluation] Validation Set
+----------------------------------------
+  val accuracy: 0.9889 (98.89%)
+  val samples: 8400
+
+  Per-class F1:
+    Class 0: 0.9946
+    Class 1: 0.9917
+    Class 2: 0.9885
+    Class 3: 0.9847
+    Class 4: 0.9914
+    Class 5: 0.9841
+    Class 6: 0.9910
+    Class 7: 0.9890
+    Class 8: 0.9877
+    Class 9: 0.9858
+  Macro avg F1: 0.9889
+
+[Evaluation] Test Set
+----------------------------------------
+  test accuracy: 0.9846 (98.46%)
+  test samples: 10000
+
+  Per-class F1:
+    Class 0: 0.9863
+    Class 1: 0.9943
+    Class 2: 0.9830
+    Class 3: 0.9812
+    Class 4: 0.9873
+    Class 5: 0.9848
+    Class 6: 0.9859
+    Class 7: 0.9811
+    Class 8: 0.9805
+    Class 9: 0.9806
+  Macro avg F1: 0.9845
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/stacking/cm_stacking_val.png
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/stacking/cm_stacking_test.png
+
+  Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/stacking/stacking_results.txt
+
+======================================================================
+  Stacking Ensemble Pipeline Completed!
+  Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/stacking
+======================================================================

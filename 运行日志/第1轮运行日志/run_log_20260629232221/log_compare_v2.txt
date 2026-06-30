@@ -1,0 +1,432 @@
+======================================================================
+  [V2] Feature Importance Attribution Analysis & Optimization
+  MNIST Digit Recognizer - Improved Strategy
+  Key Improvements:
+    1. Per-class feature importance union selection
+    2. Combined original + augmented training data
+    3. Enhanced model (RF-200, balanced weights)
+    4. Conservative feature retention (>50% features)
+======================================================================
+
+======================================================================
+[Step 0] Loading All Datasets
+======================================================================
+
+--- Original Data ---
+
+--- Augmented Data ---
+
+--- Combined Data (Original + Augmented) ---
+  Combined data: 105600 train samples (original=33600, augmented=72000), 8400 val, 10000 test
+
+  Using augmented test set: 10000 samples
+
+======================================================================
+[Baseline] Training on ORIGINAL data
+======================================================================
+  Train: 33600 samples, Val: 8400 samples
+  Features: 784
+Training Random Forest (n_estimators=100, max_depth=None, min_samples_split=2)...
+Training completed in 4.86s
+
+==================================================
+Evaluation Results
+==================================================
+
+Accuracy: 0.9690 (96.90%)
+Samples: 8400
+
+Classification Report:
+           precision    recall  f1-score   support
+         0     0.986     0.990     0.988       829
+         1     0.983     0.986     0.985       960
+         2     0.959     0.971     0.965       829
+         3     0.969     0.959     0.964       853
+         4     0.970     0.970     0.970       820
+         5     0.969     0.966     0.968       757
+         6     0.969     0.987     0.978       836
+         7     0.969     0.960     0.964       866
+         8     0.965     0.946     0.955       808
+         9     0.949     0.954     0.951       842
+
+  accuracy      0.969
+ macro avg      0.969      0.969      0.969       8400
+weighted avg      0.969      0.969      0.969       8400
+
+Confusion Matrix:
+[[821   1   0   0   0   0   3   0   3   1]
+ [  0 947   4   0   2   1   2   3   1   0]
+ [  1   2 805   5   1   1   3   7   4   0]
+ [  0   1   9 818   0  11   2   6   4   2]
+ [  1   2   2   0 795   0   3   2   3  12]
+ [  3   0   2   5   1 731   5   1   4   5]
+ [  1   0   0   0   1   6 825   0   3   0]
+ [  1   5  11   2   5   0   0 831   2   9]
+ [  2   2   4   8   2   4   7   1 764  14]
+ [  3   3   2   6  13   0   1   7   4 803]]
+==================================================
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/cm_original_baseline.png
+
+======================================================================
+[Baseline] Training on AUGMENTED data
+======================================================================
+  Train: 72000 samples, Val: 18000 samples
+  Features: 784
+Training Random Forest (n_estimators=100, max_depth=None, min_samples_split=2)...
+Training completed in 15.95s
+
+==================================================
+Evaluation Results
+==================================================
+
+Accuracy: 0.9557 (95.57%)
+Samples: 18000
+
+Classification Report:
+           precision    recall  f1-score   support
+         0     0.965     0.988     0.976      1777
+         1     0.984     0.975     0.979      2023
+         2     0.940     0.955     0.948      1787
+         3     0.957     0.942     0.949      1840
+         4     0.944     0.953     0.948      1753
+         5     0.963     0.956     0.960      1626
+         6     0.965     0.973     0.969      1775
+         7     0.955     0.946     0.951      1879
+         8     0.951     0.933     0.942      1755
+         9     0.931     0.933     0.932      1785
+
+  accuracy      0.956
+ macro avg      0.955      0.956      0.955      18000
+weighted avg      0.956      0.956      0.956      18000
+
+Confusion Matrix:
+[[1756    1    1    0    2    1    7    0    8    1]
+ [   1 1973   12    8    9    2    2    6    5    5]
+ [   9    0 1707   10   18    2    8   18   15    0]
+ [   3    2   38 1733    2   18    2   12   16   14]
+ [   6    3    6    1 1671    0   11   13    5   37]
+ [   9    2    5   18    1 1555   18    2    9    7]
+ [  12    5    2    0    9   15 1727    0    5    0]
+ [   7    7   25    3   15    1    1 1778    8   34]
+ [   9   11   15   15   12   15   11    4 1637   26]
+ [   8    2    4   23   32    5    2   29   14 1666]]
+==================================================
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/cm_augmented_baseline.png
+
+======================================================================
+[Step 3] Attribution Analysis - Feature Importance
+======================================================================
+
+--- Global Importance (Original Data) ---
+
+--- Global Importance (Augmented Data) ---
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/global_importance_original.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/global_importance_augmented.png
+[Save] Comparison heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/importance_comparison.png
+[Save] Retention curve saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/retention_curve_augmented.png
+[Save] Retention curve saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/retention_curve_original.png
+
+--- Per-Class Importance (Combined Data) ---
+
+  Computing per-class importance for 10 classes...
+    Class 0: done (top pixel importance=0.047958)
+    Class 1: done (top pixel importance=0.031813)
+    Class 2: done (top pixel importance=0.022685)
+    Class 3: done (top pixel importance=0.021380)
+    Class 4: done (top pixel importance=0.029636)
+    Class 5: done (top pixel importance=0.022749)
+    Class 6: done (top pixel importance=0.032527)
+    Class 7: done (top pixel importance=0.027795)
+    Class 8: done (top pixel importance=0.021985)
+    Class 9: done (top pixel importance=0.018324)
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/importance_digit_3.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/importance_digit_5.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/importance_digit_8.png
+[Save] Heatmap saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/heatmaps/importance_digit_9.png
+
+  Top-10 pixels for digit 0:
+     1. 16x16 (imp=0.047958)
+     2. 16x14 (imp=0.036861)
+     3. 15x17 (imp=0.033688)
+     4. 14x17 (imp=0.028279)
+     5. 16x17 (imp=0.027787)
+     6. 17x16 (imp=0.026143)
+     7. 15x16 (imp=0.024600)
+     8. 16x15 (imp=0.024269)
+     9. 15x22 (imp=0.023662)
+    10. 17x14 (imp=0.023452)
+
+  Top-10 pixels for digit 1:
+     1. 16x19 (imp=0.031813)
+     2. 10x11 (imp=0.028450)
+     3. 14x11 (imp=0.024862)
+     4. 15x20 (imp=0.022021)
+     5. 10x12 (imp=0.021659)
+     6. 9x11 (imp=0.021392)
+     7. 16x20 (imp=0.020336)
+     8. 15x11 (imp=0.020194)
+     9. 12x10 (imp=0.018214)
+    10. 11x11 (imp=0.017455)
+
+  Top-10 pixels for digit 2:
+     1. 13x12 (imp=0.022685)
+     2. 21x9 (imp=0.022333)
+     3. 12x12 (imp=0.020633)
+     4. 12x13 (imp=0.020349)
+     5. 13x10 (imp=0.017336)
+     6. 14x11 (imp=0.016490)
+     7. 20x8 (imp=0.015768)
+     8. 20x9 (imp=0.015470)
+     9. 13x9 (imp=0.014960)
+    10. 13x13 (imp=0.014263)
+
+  Top-10 pixels for digit 3:
+     1. 12x16 (imp=0.021380)
+     2. 13x15 (imp=0.021340)
+     3. 18x14 (imp=0.021283)
+     4. 13x16 (imp=0.018449)
+     5. 18x13 (imp=0.018445)
+     6. 7x11 (imp=0.017055)
+     7. 14x15 (imp=0.016127)
+     8. 19x14 (imp=0.015543)
+     9. 12x15 (imp=0.014677)
+    10. 7x12 (imp=0.014277)
+
+  Top-10 pixels for digit 4:
+     1. 8x16 (imp=0.029636)
+     2. 7x16 (imp=0.024991)
+     3. 7x15 (imp=0.023242)
+     4. 9x16 (imp=0.020996)
+     5. 9x15 (imp=0.017120)
+     6. 22x10 (imp=0.016834)
+     7. 16x10 (imp=0.016495)
+     8. 15x9 (imp=0.016044)
+     9. 15x10 (imp=0.014758)
+    10. 8x17 (imp=0.013918)
+
+  Top-10 pixels for digit 5:
+     1. 12x19 (imp=0.022749)
+     2. 13x12 (imp=0.014808)
+     3. 12x20 (imp=0.014657)
+     4. 11x20 (imp=0.013964)
+     5. 11x19 (imp=0.012926)
+     6. 8x24 (imp=0.012720)
+     7. 12x21 (imp=0.012208)
+     8. 13x19 (imp=0.011759)
+     9. 13x20 (imp=0.011737)
+    10. 18x13 (imp=0.010599)
+
+  Top-10 pixels for digit 6:
+     1. 9x19 (imp=0.032527)
+     2. 10x19 (imp=0.030695)
+     3. 10x20 (imp=0.025859)
+     4. 19x11 (imp=0.025373)
+     5. 20x11 (imp=0.024380)
+     6. 10x18 (imp=0.020718)
+     7. 19x12 (imp=0.018988)
+     8. 20x12 (imp=0.018193)
+     9. 9x20 (imp=0.017703)
+    10. 24x11 (imp=0.016027)
+
+  Top-10 pixels for digit 7:
+     1. 15x14 (imp=0.027795)
+     2. 14x14 (imp=0.026443)
+     3. 6x16 (imp=0.025137)
+     4. 16x13 (imp=0.025128)
+     5. 16x12 (imp=0.024118)
+     6. 15x13 (imp=0.022432)
+     7. 16x14 (imp=0.022052)
+     8. 17x12 (imp=0.019865)
+     9. 6x18 (imp=0.015345)
+    10. 7x16 (imp=0.014401)
+
+  Top-10 pixels for digit 8:
+     1. 17x13 (imp=0.021985)
+     2. 18x12 (imp=0.020060)
+     3. 18x13 (imp=0.019518)
+     4. 16x13 (imp=0.018912)
+     5. 24x14 (imp=0.018832)
+     6. 19x12 (imp=0.018246)
+     7. 19x11 (imp=0.016680)
+     8. 15x14 (imp=0.016295)
+     9. 16x14 (imp=0.015877)
+    10. 24x13 (imp=0.015759)
+
+  Top-10 pixels for digit 9:
+     1. 22x10 (imp=0.018324)
+     2. 21x9 (imp=0.017551)
+     3. 6x16 (imp=0.016821)
+     4. 6x18 (imp=0.014311)
+     5. 22x8 (imp=0.013910)
+     6. 8x16 (imp=0.013298)
+     7. 6x17 (imp=0.012282)
+     8. 21x10 (imp=0.012225)
+     9. 6x19 (imp=0.012152)
+    10. 8x15 (imp=0.011903)
+
+======================================================================
+[Step 4] Strategy A: Global Top-400 Feature Selection
+======================================================================
+  Selected 400 features (from 784)
+Training Random Forest (n_estimators=200, max_depth=30, min_samples_split=4)...
+Training completed in 47.73s
+
+==================================================
+Evaluation Results
+==================================================
+
+Accuracy: 0.9848 (98.48%)
+Samples: 8400
+
+Classification Report:
+           precision    recall  f1-score   support
+         0     0.992     0.996     0.994       829
+         1     0.987     0.992     0.989       960
+         2     0.982     0.982     0.982       829
+         3     0.988     0.979     0.984       853
+         4     0.991     0.982     0.987       820
+         5     0.988     0.982     0.985       757
+         6     0.987     0.990     0.989       836
+         7     0.983     0.985     0.984       866
+         8     0.977     0.983     0.980       808
+         9     0.974     0.976     0.975       842
+
+  accuracy      0.985
+ macro avg      0.985      0.985      0.985       8400
+weighted avg      0.985      0.985      0.985       8400
+
+Confusion Matrix:
+[[826   1   0   0   0   0   1   0   1   0]
+ [  1 952   3   0   1   0   0   2   0   1]
+ [  1   0 814   2   1   1   1   4   5   0]
+ [  0   1   5 835   0   4   1   4   3   0]
+ [  2   1   1   0 805   0   1   0   2   8]
+ [  1   0   1   3   0 743   5   0   1   3]
+ [  1   0   0   0   0   4 828   0   3   0]
+ [  0   4   3   0   1   0   0 853   1   4]
+ [  0   3   1   2   0   0   1   1 794   6]
+ [  1   3   1   3   4   0   1   4   3 822]]
+==================================================
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/cm_strategy_A.png
+
+======================================================================
+[Step 5] Strategy B: Per-Class Top-60 Union Feature Selection
+======================================================================
+
+  Per-class Top-60 union feature selection:
+    Total unique features selected: 271 / 784
+    Per-class selection: 60 each
+    Class 0: 60 selected, 60 in union
+    Class 1: 60 selected, 60 in union
+    Class 2: 60 selected, 60 in union
+    Class 3: 60 selected, 60 in union
+    Class 4: 60 selected, 60 in union
+    Class 5: 60 selected, 60 in union
+    Class 6: 60 selected, 60 in union
+    Class 7: 60 selected, 60 in union
+    Class 8: 60 selected, 60 in union
+    Class 9: 60 selected, 60 in union
+  Union selected 271 features (from 784)
+Training Random Forest (n_estimators=200, max_depth=30, min_samples_split=4)...
+Training completed in 41.09s
+
+==================================================
+Evaluation Results
+==================================================
+
+Accuracy: 0.9826 (98.26%)
+Samples: 8400
+
+Classification Report:
+           precision    recall  f1-score   support
+         0     0.992     0.995     0.993       829
+         1     0.988     0.991     0.989       960
+         2     0.970     0.978     0.974       829
+         3     0.987     0.974     0.981       853
+         4     0.990     0.982     0.986       820
+         5     0.992     0.982     0.987       757
+         6     0.988     0.990     0.989       836
+         7     0.979     0.976     0.977       866
+         8     0.973     0.981     0.977       808
+         9     0.968     0.976     0.972       842
+
+  accuracy      0.983
+ macro avg      0.983      0.983      0.983       8400
+weighted avg      0.983      0.983      0.983       8400
+
+Confusion Matrix:
+[[825   1   0   0   0   0   1   0   1   1]
+ [  1 951   3   0   2   0   0   2   0   1]
+ [  1   1 811   2   1   0   1   7   5   0]
+ [  0   1   8 831   0   3   1   4   3   2]
+ [  1   1   2   0 805   0   1   0   2   8]
+ [  1   0   1   3   0 743   4   0   2   3]
+ [  1   0   0   0   0   3 828   0   4   0]
+ [  1   3   6   0   1   0   0 845   2   8]
+ [  0   2   3   3   0   0   2   1 793   4]
+ [  1   3   2   3   4   0   0   4   3 822]]
+==================================================
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/cm_strategy_B.png
+
+======================================================================
+[Step 6] Strategy C: Full Features + Combined Data + Enhanced Model
+======================================================================
+Training Random Forest (n_estimators=200, max_depth=None, min_samples_split=2)...
+Training completed in 53.60s
+
+==================================================
+Evaluation Results
+==================================================
+
+Accuracy: 0.9867 (98.67%)
+Samples: 8400
+
+Classification Report:
+           precision    recall  f1-score   support
+         0     0.993     0.996     0.995       829
+         1     0.987     0.991     0.989       960
+         2     0.983     0.986     0.984       829
+         3     0.989     0.981     0.985       853
+         4     0.993     0.984     0.988       820
+         5     0.991     0.984     0.987       757
+         6     0.993     0.990     0.992       836
+         7     0.985     0.983     0.984       866
+         8     0.978     0.989     0.983       808
+         9     0.976     0.982     0.979       842
+
+  accuracy      0.987
+ macro avg      0.987      0.987      0.987       8400
+weighted avg      0.987      0.987      0.987       8400
+
+Confusion Matrix:
+[[826   1   1   0   0   0   0   0   1   0]
+ [  1 951   3   0   2   0   0   2   1   0]
+ [  0   1 817   1   1   0   1   4   4   0]
+ [  0   1   4 837   0   2   1   5   3   0]
+ [  2   1   1   0 807   0   1   0   0   8]
+ [  1   0   1   3   0 745   2   0   2   3]
+ [  1   0   0   0   0   4 828   0   3   0]
+ [  0   5   3   0   1   0   0 851   1   5]
+ [  0   1   1   1   0   1   1   0 799   4]
+ [  1   3   0   4   2   0   0   2   3 827]]
+==================================================
+[Save] Confusion matrix saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/cm_strategy_C.png
+
+======================================================================
+[Step 7] Full Comparison Report
+======================================================================
+[Save] Accuracy comparison saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/accuracy_comparison_full.png
+
+  🏆 Best Strategy: Strategy C (Full+Combined+RF-200)
+     Validation Accuracy: 98.67%
+     Test Accuracy:       97.31%
+     Features:            784
+     Train Time:          53.60s
+
+[Summary] Full report saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/comparison_summary.txt
+[Save] F1 comparison saved to /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs/f1_comparison_best.png
+
+======================================================================
+  All experiments completed successfully!
+  Results saved to: /inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/19f47ca1-7864-423d-b790-38f70f779742/example_for_ai_code/code/c67e6d7a-fda4-4b59-8575-00209f6f3b5b/example_for_ai_code/outputs
+======================================================================

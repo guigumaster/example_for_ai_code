@@ -1,0 +1,24 @@
+======================================================================
+  Stacking Ensemble Results
+======================================================================
+
+Training time:  2977.38s
+Meta input dim: 86
+Base models:    15
+
+Val accuracy:   98.81%
+Test accuracy:  98.40%
+
+Per-class F1 (val):
+  Class 0: 0.9946
+  Class 1: 0.9912
+  Class 2: 0.9885
+  Class 3: 0.9841
+  Class 4: 0.9896
+  Class 5: 0.9828
+  Class 6: 0.9904
+  Class 7: 0.9873
+  Class 8: 0.9870
+  Class 9: 0.9846
+
+Macro F1 (val):  0.9880

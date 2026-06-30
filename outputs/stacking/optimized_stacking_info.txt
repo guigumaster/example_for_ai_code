@@ -1,0 +1,33 @@
+============================================================
+  Optimized Stacking Ensemble
+============================================================
+
+Best meta C:         5.0
+CV folds:            5 (standard)
+Val accuracy:        98.89%
+Test accuracy:       98.46%
+Meta input dim:      86
+
+Per-class F1 (val):
+  Class 0: 0.9946
+  Class 1: 0.9927
+  Class 2: 0.9891
+  Class 3: 0.9841
+  Class 4: 0.9908
+  Class 5: 0.9854
+  Class 6: 0.9910
+  Class 7: 0.9890
+  Class 8: 0.9870
+  Class 9: 0.9846
+
+Per-class F1 (test):
+  Class 0: 0.9863
+  Class 1: 0.9947
+  Class 2: 0.9826
+  Class 3: 0.9822
+  Class 4: 0.9873
+  Class 5: 0.9848
+  Class 6: 0.9859
+  Class 7: 0.9811
+  Class 8: 0.9794
+  Class 9: 0.9806
