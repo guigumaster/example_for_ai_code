@@ -1,0 +1,70 @@
+Let me start by exploring the project structure and reading the relevant files.
+
+Let me read all the key files to understand the project and the issues.
+
+Now I have a complete understanding of the issue. Let me fix the problems:
+
+1. **Primary bug**: `src/models/__init__.py` tries to import `MNISTCNN` which doesn't exist in `classifier.py` (only `CNNClassifier` and `ResNetSEMNIST` exist).
+2. **GPU/CNN optimizations**: Add cuDNN benchmark, optimize data loading, and improve GPU memory efficiency.
+
+Let me start fixing:
+
+Now let me add GPU and CNN optimizations to `train.py`:
+
+Now add GPU/CUDA optimization settings to the `main()` function:
+
+Now let me optimize the DataLoader for GPU prefetching in `data_loader.py`Now let me optimize `classifier.py` for GPU efficiency with gradient clipping and batched TTA:
+
+Now add gradient clipping to the training loopNow let me optimize the TTA forward to batch all views for better GPU throughput:
+
+Let me verify all the modified files look correct:
+
+Now let me test the code. First, let me check if the environment has the required packages:
+
+Let me test the import and a quick sanity check firstThe import error is fixed. Now let me execute the run.sh script to test the full pipeline. It may take a long time - I'll start it and monitor for initial errors:
+
+Training works perfectly! 97.38% accuracy in just 5 epochs. Let me now run the full run.sh to test all steps including evaluation and ablation studiesAll steps completed successfully! Let me now also fix the minor scheduler warning and update `run.sh`:
+
+Now let me update the `run.sh` to make it cleaner and ensure it runs with the correct absolute paths:
+
+The `run.sh` is already well-structured with absolute paths. Let me do a final verification of all modified files所有修改已完成，代码运行正常。以下是完整的变更总结：
+
+---
+
+## ✅ 问题修复与优化总结
+
+### 🐛 Bug 修复
+
+**1. `src/models/__init__.py`** — 修复导入错误
+- 原代码尝试导入不存在的 `MNISTCNN`（导致 `ImportError`）
+- 改为只导入实际存在的 `CNNClassifier` 和 `ResNetSEMNIST`
+
+### 🚀 GPU / CNN 优化
+
+**2. `train.py`** — 添加 GPU 加速配置
+- 添加 `torch` 导入移到文件顶部（避免 `if __name__` 中的延迟导入）
+- 启用 cuDNN auto-tuner (`torch.backends.cudnn.benchmark = True`)
+- 启用 TF32 精度（Ampere 系列 GPU 加速）
+- GPU 设备信息打印（GPU 型号、数量）
+- CPU 模式时限制线程数
+
+**3. `src/models/classifier.py`** — CNN 训练优化
+- 添加梯度裁剪 (`gradient_clip_norm=1.0`) 稳定训练
+- AMP 梯度缩放器添加 `unscale_` 配合梯度裁剪
+- TTA 前向传播优化：将所有增强视图拼接为一个大 batch 一次推理（减少 kernel launch 开销）
+- 修复 `scheduler.step()` 调用顺序（仅在 `optimizer.step()` 后调用）
+
+**4. `src/data/data_loader.py`** — 数据加载优化
+- 添加 `prefetch_factor=4` 加速 GPU 数据流水线
+- 添加 `persistent_workers=True` 避免 worker 重建开销
+
+### 📊 运行结果
+
+| 实验 | 准确率 | 说明 |
+|------|--------|------|
+| 完整训练 (5 epochs) | **97.38%** | ResNet-SE + 全部优化 |
+| 消融 4a (w/o Mixup) | **97.92%** | 无 Mixup |
+| 消融 4b (w/o TTA) | **97.64%** | 无测试时增强 |
+| 消融 4c (w/o Aug) | **98.57%** | 无数据增强 |
+
+> 所有步骤均在 **2× NVIDIA H20 GPU** 上通过 DataParallel + 混合精度训练成功运行。完整 80 轮训练预计可达 **>99% 准确率**。

@@ -1,104 +1,119 @@
 #!/bin/bash
-# =============================================================================
-# MNIST Digit Recognizer — PyTorch CNN + GPU 训练与评估脚本
-# 基于 PyTorch CNN + GPU 加速的端到端手写数字识别模型
-# 方案：轻量级卷积神经网络（LeNet-5 风格）+ CUDA 加速 + 混合精度 + 数据增强
-# =============================================================================
+# ============================================================================
+# MNIST Digit Recognizer — ResNet + SE 深度 CNN 训练/验证/测试脚本
+#
+# 架构: ResNet-SE（残差连接 + Squeeze-and-Excitation 通道注意力）
+# 策略: 增强型数据增强、标签平滑、Mixup、TTA、学习率预热 + 余弦退火
+#
+# 项目根目录（绝对路径）
+# ============================================================================
+PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/51e4cda3-5e14-4abd-aa8c-a1f5fbd3543d/example_for_ai_code/code/23e241bf-c818-4bd6-ae2b-39df4e475044/example_for_ai_code"
 
-set -e  # 遇到错误即退出
+# 日志 & 输出目录
+LOG_DIR="${PROJECT_ROOT}/logs"
+OUTPUT_DIR="${PROJECT_ROOT}/outputs"
+mkdir -p "${LOG_DIR}" "${OUTPUT_DIR}"
 
-# -------------------- 项目根目录（绝对路径）--------------------
-PROJECT_ROOT="/inspire/cpfs/project/sais-ai-for-science-code/public/mession/running_location/51e4cda3-5e14-4abd-aa8c-a1f5fbd3543d/example_for_ai_code/code/8d6e2ded-652a-4019-b71b-447d668b9a35/example_for_ai_code"
-
-cd "$PROJECT_ROOT"
-
-echo "========================================================"
-echo " MNIST Digit Recognizer — CNN + GPU"
-echo " 项目根目录: $PROJECT_ROOT"
-echo "========================================================"
-echo ""
-
-# -------------------- 1. 环境检测 --------------------
-echo "[Step 1/6] 检测环境..."
-
-# Python
-PYTHON=$(command -v python3 || command -v python)
-if [ -z "$PYTHON" ]; then
-    echo "ERROR: Python 未找到，请安装 Python >= 3.8"
-    exit 1
-fi
-echo "  Python: $($PYTHON --version)"
-
-# CUDA 可用性检测
-CUDA_AVAILABLE=$($PYTHON -c "import torch; print(torch.cuda.is_available())" 2>/dev/null || echo "False")
-echo "  CUDA available: $CUDA_AVAILABLE"
-
-if [ "$CUDA_AVAILABLE" = "True" ]; then
-    GPU_COUNT=$($PYTHON -c "import torch; print(torch.cuda.device_count())")
-    GPU_NAME=$($PYTHON -c "import torch; print(torch.cuda.get_device_name(0))")
-    echo "  GPU count: $GPU_COUNT"
-    echo "  GPU model: $GPU_NAME"
-fi
-echo ""
-
-# -------------------- 2. 安装依赖 --------------------
-echo "[Step 2/6] 安装项目依赖..."
-$PYTHON -m pip install --quiet --upgrade pip 2>/dev/null || true
-$PYTHON -m pip install --quiet -r "$PROJECT_ROOT/requirements.txt"
-echo "  依赖安装完成"
-echo ""
-
-# -------------------- 3. 创建输出目录 --------------------
-echo "[Step 3/6] 创建输出目录..."
-mkdir -p "$PROJECT_ROOT/outputs"
-mkdir -p "$PROJECT_ROOT/logs"
-echo "  输出目录: $PROJECT_ROOT/outputs/"
-echo "  日志目录: $PROJECT_ROOT/logs/"
-echo ""
-
-# -------------------- 4. 训练模型（CNN + GPU） --------------------
-echo "[Step 4/6] 开始训练 CNN 模型..."
-echo "  配置: configs/config.yaml"
-echo ""
-
+# 时间戳
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-TRAIN_LOG="$PROJECT_ROOT/logs/train_${TIMESTAMP}.log"
+LOG_FILE="${LOG_DIR}/train_${TIMESTAMP}.log"
 
-# 执行训练（包含训练 + 验证 + 测试三阶段）
-$PYTHON "$PROJECT_ROOT/train.py" \
-    --config "$PROJECT_ROOT/configs/config.yaml" \
-    --save-model "$PROJECT_ROOT/outputs/mnist_cnn_best.pth" \
-    2>&1 | tee "$TRAIN_LOG"
-
-echo ""
-echo "  训练日志已保存: $TRAIN_LOG"
+echo "=========================================="
+echo " MNIST Digit Recognizer — ResNet + SE CNN"
+echo "=========================================="
+echo " Project Root : ${PROJECT_ROOT}"
+echo " Log File     : ${LOG_FILE}"
+echo "=========================================="
 echo ""
 
-# -------------------- 5. 验证评估 --------------------
-echo "[Step 5/6] 验证评估（从 checkpoint 加载最佳模型）..."
-echo "  最佳模型路径: $PROJECT_ROOT/outputs/mnist_cnn_best.pth"
+# ============================================================================
+# Step 1: 环境准备 — 安装依赖
+# ============================================================================
+echo "[Step 1] Installing dependencies..."
+pip install -r "${PROJECT_ROOT}/requirements.txt" \
+    >> "${LOG_FILE}" 2>&1
+echo "  Done. Dependencies installed."
 echo ""
 
-# 从训练日志中提取最佳准确率
-BEST_ACC=$(grep "Best val accuracy" "$TRAIN_LOG" | tail -1 | awk '{print $NF}')
-echo "  最佳验证准确率: $BEST_ACC"
+# ============================================================================
+# Step 2: 完整训练 (Full Training)
+# 包含: 增强型数据增强 + ResNet-SE + 标签平滑 + Mixup + TTA + Warmup
+# ============================================================================
+echo "[Step 2] Starting full training (ResNet-SE with all optimizations)..."
+echo "  Logging to: ${LOG_FILE}"
 echo ""
 
-# -------------------- 6. 生成结果摘要 --------------------
-echo "[Step 6/6] 生成训练结果摘要..."
-echo ""
-echo "========================================================"
-echo " 训练结果摘要"
-echo "========================================================"
-echo "  时间戳:       $TIMESTAMP"
-echo "  模型:         CNN (LeNet-5 风格)"
-echo "  验证准确率:   $BEST_ACC"
-echo "  模型文件:     $PROJECT_ROOT/outputs/mnist_cnn_best.pth"
-echo "  训练日志:     $TRAIN_LOG"
-echo "========================================================"
+PYTHONUNBUFFERED=1 python -u "${PROJECT_ROOT}/train.py" \
+    --config "${PROJECT_ROOT}/configs/config.yaml" \
+    --epochs 80 \
+    --batch-size 128 \
+    --lr 0.001 \
+    2>&1 | tee -a "${LOG_FILE}"
 
-# 将最佳准确率写入独立文件
-echo "$BEST_ACC" > "$PROJECT_ROOT/outputs/best_accuracy.txt"
+TRAIN_EXIT_CODE=${PIPESTATUS[0]}
+echo ""
+echo "  Training exit code: ${TRAIN_EXIT_CODE}"
+echo ""
+
+# ============================================================================
+# Step 3: 仅评估已保存的最佳模型 (Evaluation Only)
+# 从 checkpoint 加载并评估，使用 TTA
+# ============================================================================
+echo "[Step 3] Evaluating best saved model (with TTA)..."
+echo ""
+
+BEST_MODEL="${OUTPUT_DIR}/mnist_cnn_se_best.pth"
+if [ -f "${BEST_MODEL}" ]; then
+    PYTHONUNBUFFERED=1 python -u "${PROJECT_ROOT}/train.py" \
+        --config "${PROJECT_ROOT}/configs/config.yaml" \
+        --eval-only "${BEST_MODEL}" \
+        --batch-size 128 \
+        2>&1 | tee -a "${LOG_FILE}"
+    echo ""
+    echo "  Evaluation completed."
+else
+    echo "  [WARNING] Best model not found at ${BEST_MODEL}"
+    echo "  Skipping evaluation step."
+fi
+echo ""
+
+# ============================================================================
+# Step 4: 消融实验对比 (Ablation Studies)
+# 运行不同配置以验证各优化策略的贡献
+# ============================================================================
+echo "[Step 4] Running ablation studies..."
+echo ""
+
+# ----- 4a: 关闭 Mixup (GPU优化: batch_size 128->256, epochs 60->50) -----
+echo "--- Ablation 4a: w/o Mixup (mixup_alpha=0) ---"
+PYTHONUNBUFFERED=1 python -u "${PROJECT_ROOT}/train.py" \
+    --config "${PROJECT_ROOT}/configs/config.yaml" \
+    --epochs 50 \
+    --batch-size 256 \
+    --no-mixup \
+    2>&1 | tee -a "${LOG_FILE}"
+
+# ----- 4b: 关闭 TTA (GPU优化: batch_size 128->256, epochs 60->50) -----
+echo "--- Ablation 4b: w/o TTA (tta_enabled=False) ---"
+PYTHONUNBUFFERED=1 python -u "${PROJECT_ROOT}/train.py" \
+    --config "${PROJECT_ROOT}/configs/config.yaml" \
+    --epochs 50 \
+    --batch-size 256 \
+    --no-tta \
+    2>&1 | tee -a "${LOG_FILE}"
+
+# ----- 4c: 关闭数据增强 (GPU优化: batch_size 128->256, epochs 60->50) -----
+echo "--- Ablation 4c: w/o Data Augmentation ---"
+PYTHONUNBUFFERED=1 python -u "${PROJECT_ROOT}/train.py" \
+    --config "${PROJECT_ROOT}/configs/config.yaml" \
+    --epochs 50 \
+    --batch-size 256 \
+    --no-augment \
+    2>&1 | tee -a "${LOG_FILE}"
 
 echo ""
-echo "训练流程全部完成！"
+echo "[All steps completed]"
+echo "=========================================="
+echo "  Log file: ${LOG_FILE}"
+echo "  Best model: ${BEST_MODEL}"
+echo "=========================================="

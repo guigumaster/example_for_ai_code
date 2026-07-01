@@ -1,3 +1,3 @@
-from .classifier import MNISTCNN, CNNClassifier
+from .classifier import CNNClassifier, ResNetSEMNIST
 
-__all__ = ['MNISTCNN', 'CNNClassifier']
+__all__ = ['CNNClassifier', 'ResNetSEMNIST']

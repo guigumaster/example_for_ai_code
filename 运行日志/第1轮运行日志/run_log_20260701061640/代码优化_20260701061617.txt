@@ -1,0 +1,70 @@
+Now I have a thorough understanding of the project. Let me implement all the improvements.
+
+**Plan of changes:**
+1. `configs/config.yaml` — Add new config params (warmup, label_smoothing, mixup, TTA, etc.)
+2. `src/models/classifier.py` — Replace LeNet-5 with ResNet + SE blocks; add LabelSmoothing, Mixup, TTA, Warmup
+3. `src/data/data_loader.py` — Add RandomErasing, ElasticDeformation, Shear
+4. `train.py` — Integrate new features
+5. `run_log/run.sh` — New script for training/validation/testing
+
+Let's start:
+
+Now let's update the data loader with enhanced augmentations:
+
+Now let's update the model with ResNet + SE blocks, Label Smoothing, Mixup, TTA, and WarmupNow update `train.py` to integrate all new features:
+
+Now create the `run.sh` script:
+
+Let me verify the code for issues:
+
+I need to fix two issues in `data_loader.py`: the RandomErasing probability logic is inverted, and the ElasticDeformation needs a simpler blur implementation. Let me rewrite the fileLet me clean up the import in classifier.py - move `rotate` to module level:
+
+Now make `run.sh` executable and do a final reviewLet me verify all Python files have correct syntax:
+
+All files compile cleanly. Let me do a final listing to confirm the project structure:
+
+Let me verify the final state of the key files所有文件均已修改完成，Python 语法验证通过。以下是本次改进的完整总结：
+
+---
+
+## ✅ 改进方案总结
+
+### 1. 模型架构：从 LeNet-5 → ResNet + SE (约 1.5M 参数)
+
+| 组件 | 原始 (LeNet-5) | 改进 (ResNet-SE) |
+|---|---|---|
+| 特征提取 | 3层卷积 + MaxPool | 4×4×4 三层残差块 + SE 通道注意力 |
+| 残差连接 | ❌ 无 | ✅ shortcut 连接，解决梯度消失 |
+| 通道注意力 | ❌ 无 | ✅ Squeeze-and-Excitation，自适应通道重标定 |
+| 初始化 | He初始化 | He初始化 |
+
+**参数量** ~1.51M (`32→32→64→128` 通道，每层4个残差块，SE ratio=4)
+
+### 2. 增强型数据增强
+
+| 增强策略 | 原始 | 改进 |
+|---|---|---|
+| 随机旋转 | ±10° | ±10° ✅ |
+| 平移 | ±10% | ±10% ✅ |
+| 错切 (Shear) | ❌ | ✅ ±5° |
+| 随机擦除 (Random Erasing) | ❌ | ✅ 概率25%，面积2%~33% |
+| 弹性形变 (Elastic Deformation) | ❌ | ✅ alpha=36, sigma=6 |
+
+### 3. 训练优化技术
+
+| 技术 | 说明 |
+|---|---|
+| **标签平滑 (Label Smoothing)** | smoothing=0.1，减少过拟合，改善校准 |
+| **Mixup 正则化** | alpha=0.2，虚拟特征增强 |
+| **学习率预热 (Warmup)** | 5 epochs 线性预热 → Cosine Annealing |
+| **Test-Time Augmentation** | 平移+旋转多视图平均 |
+
+### 4. 修改的文件清单
+
+| 文件 | 修改类型 |
+|---|---|
+| `configs/config.yaml` | 全面更新配置 |
+| `src/data/data_loader.py` | 重写：新增 `RandomErasing`、`ElasticDeformation`，增强 transform 管道 |
+| `src/models/classifier.py` | 重写：新增 `SELayer`、`BasicBlockSE`、`ResNetSEMNIST`、`LabelSmoothingLoss`、`mixup_data/criterion`、`WarmupCosineLR`、TTA |
+| `train.py` | 更新：集成所有新配置参数和命令行选项 |
+| `run_log/run.sh` | **新建**：完整训练→TTA评估→消融实验脚本 |

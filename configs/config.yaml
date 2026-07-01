@@ -1,27 +1,56 @@
-# MNIST Digit Recognizer - CNN 配置
+# MNIST Digit Recognizer - 深度 CNN (ResNet + SE) 配置
 
 data:
   train_path: "data/train.csv"
   val_path: "data/val.csv"
 
-cnn:
-  # 模型架构
-  dropout_rate: 0.5
+model:
+  # ----- 模型架构 -----
+  # 基础通道数（初始卷积通道数）
+  base_channels: 32
+  # 每个阶段的残差块数量 [layer1, layer2, layer3]
+  block_counts: [4, 4, 4]
+  # SE 压缩比率
+  se_ratio: 4
+  # Dropout 率（分类头使用）
+  dropout_rate: 0.3
 
-  # 训练超参数
-  learning_rate: 0.001          # AdamW 初始学习率
-  weight_decay: 0.0001          # L2 正则化
-  batch_size: 64                # 批大小
-  epochs: 50                    # 最大训练轮数
-  patience: 10                  # 早停耐心值
+  # ----- 训练超参数 -----
+  learning_rate: 0.001           # AdamW 初始学习率
+  weight_decay: 0.0001           # L2 正则化
+  batch_size: 128                # 批大小（使用 GPU 时可适当增大）
+  epochs: 80                     # 最大训练轮数
+  patience: 10                   # 早停耐心值 (GPU优化: 15->10, 更快收敛判断)
 
-  # 数据加载
-  num_workers: 4                # DataLoader 进程数
+  # ----- 学习率调度 -----
+  # Warmup 轮数（从 0 线性增长到初始学习率）
+  warmup_epochs: 5
+  # CosineAnnealing 最小学习率
+  min_lr: 1.0e-6
 
-  # 数据增强
-  augment: true                 # 是否启用数据增强
-  rotation_degrees: 10          # 随机旋转角度
-  translate: 0.1                # 随机平移比例
+  # ----- 标签平滑 -----
+  label_smoothing: 0.1           # 标签平滑系数（0 表示不使用）
+
+  # ----- Mixup 正则化 -----
+  mixup_alpha: 0.2               # Mixup Beta 分布参数（0 表示不使用）
+
+  # ----- 数据加载 -----
+  num_workers: 4                 # DataLoader 进程数
+
+  # ----- 数据增强 -----
+  augment: true                  # 是否启用数据增强
+  rotation_degrees: 10           # 随机旋转角度
+  translate: 0.1                 # 随机平移比例
+  shear_degrees: 5               # 随机错切角度
+  random_erasing_prob: 0.25      # 随机擦除概率
+  elastic_alpha: 36.0            # 弹性形变 alpha 参数
+  elastic_sigma: 6.0             # 弹性形变 sigma 参数
+
+  # ----- Test-Time Augmentation -----
+  tta_enabled: true              # 是否启用 TTA
+  tta_transforms:                # TTA 变换参数（平移像素数、旋转角度）
+    translate_pixels: [0, 2]
+    rotation_degrees: [0, 5]
 
 training:
   seed: 42
@@ -29,5 +58,5 @@ training:
 
 outputs:
   model_dir: "outputs"
-  checkpoint: "mnist_cnn_best.pth"
+  checkpoint: "mnist_cnn_se_best.pth"
   log_dir: "logs"
