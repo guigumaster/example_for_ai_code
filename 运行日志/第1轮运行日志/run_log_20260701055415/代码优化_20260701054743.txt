@@ -1,0 +1,70 @@
+Let me first explore the project structure and understand the current code.
+
+Now let me read all the source code files to understand the current implementationNow let me check if there's a `src/data` directory with a data loaderLet me also check the description file
+
+Now I have a complete understanding of the project. Let me implement the CNN-based solution. I'll create the `src/data/` directory (which doesn't exist yet), rewrite the model, update utilities, and modify the training script.
+
+Let me start by creating all the filesNow let me write all the code files. Starting with the data module:
+
+Now write the CNN modelNow update the remaining filesNow rewrite the main train.py and configuration files
+
+Now create the run.sh scriptLet me make the script executable and verify the final project structureLet me do a final verification of all the key files
+
+Need to update the utils `__init__.py` to export the new functionNow let me verify the imports again
+
+All imports successful. The model has 424K parameters — lightweight and well-suited for MNIST. Let me do a final verification of the run.sh
+
+所有代码修改和新增文件已完成。以下是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 新增文件
+| 文件 | 说明 |
+|------|------|
+| `src/data/__init__.py` | 数据模块包入口，导出 `get_data_loaders`、`MNISTCSVDataset`、`load_mnist_data` |
+| `src/data/data_loader.py` | PyTorch Dataset + DataLoader 实现，含数据增强 pipeline |
+| `run_log/run.sh` | 训练/验证/评估自动化 shell 脚本 |
+
+### 修改文件
+| 文件 | 变更说明 |
+|------|----------|
+| `src/models/classifier.py` | **完全重写**：LeNet-5 风格 CNN（3层Conv+Pool → 2层FC），含 BatchNorm、Dropout、He 初始化；`CNNClassifier` 封装训练/评估/预测，支持 CUDA 混合精度、AdamW、CosineAnnealingLR、早停 |
+| `src/models/__init__.py` | 更新导出为 `MNISTCNN`、`CNNClassifier` |
+| `src/utils/metrics.py` | 增强 `print_evaluation_results` 兼容 dict 格式；新增 `compute_metrics` 函数 |
+| `src/utils/__init__.py` | 新增导出 `compute_metrics` |
+| `train.py` | **完全重写**：使用 CNN + DataLoader 训练流程，支持 argparse 命令行参数覆盖配置 |
+| `configs/config.yaml` | 更新为 CNN 训练配置（epochs=50, batch_size=64, lr=1e-3, weight_decay=1e-4, patience=10） |
+| `requirements.txt` | 新增 `torch>=1.13`、`torchvision>=0.14`、`pyyaml>=6.0` |
+
+### 未修改的文件（按用户要求保留）
+- `README.md` ✅
+- `baseline.md` ✅
+- `scripts/split_data.py` ✅
+- `data/train.csv` / `data/val.csv` ✅
+
+### 模型架构
+```
+MNISTCNN (424K 参数)
+├─ Conv1(1→32, 5×5) → BN → ReLU → MaxPool(2×2)     # 28→14
+├─ Conv2(32→64, 5×5) → BN → ReLU → MaxPool(2×2)    # 14→7
+├─ Conv3(64→128, 3×3) → BN → ReLU → MaxPool(2×2)   # 7→3
+├─ FC(1152→256) → ReLU → Dropout(0.5)
+└─ FC(256→10)
+```
+
+### 改进方案核心技术点
+1. **CNN 架构**：3层卷积（含 BatchNorm）+ 2层全连接，利用空间结构信息
+2. **GPU 加速**：CUDA 自动检测，`torch.cuda.amp` 混合精度训练，`pin_memory` + `num_workers` 多进程加载
+3. **数据增强**：`RandomRotation(10°)` + `RandomAffine(translate=0.1)`，MNIST 标准化
+4. **优化策略**：AdamW + CosineAnnealingLR + Early Stopping (patience=10)
+
+### 执行方式
+```bash
+bash /inspire/.../run_log/run.sh
+```
+或直接：
+```bash
+python /inspire/.../train.py
+```

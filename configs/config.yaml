@@ -1,0 +1,33 @@
+# MNIST Digit Recognizer - CNN 配置
+
+data:
+  train_path: "data/train.csv"
+  val_path: "data/val.csv"
+
+cnn:
+  # 模型架构
+  dropout_rate: 0.5
+
+  # 训练超参数
+  learning_rate: 0.001          # AdamW 初始学习率
+  weight_decay: 0.0001          # L2 正则化
+  batch_size: 64                # 批大小
+  epochs: 50                    # 最大训练轮数
+  patience: 10                  # 早停耐心值
+
+  # 数据加载
+  num_workers: 4                # DataLoader 进程数
+
+  # 数据增强
+  augment: true                 # 是否启用数据增强
+  rotation_degrees: 10          # 随机旋转角度
+  translate: 0.1                # 随机平移比例
+
+training:
+  seed: 42
+  log_interval: 10
+
+outputs:
+  model_dir: "outputs"
+  checkpoint: "mnist_cnn_best.pth"
+  log_dir: "logs"
