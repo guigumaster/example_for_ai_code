@@ -1,0 +1,41 @@
+Let me also check the data loading module and the existing directory structureNow I have a thorough understanding of the project. Let me implement the LeNet-5 CNN + GPU acceleration solution.
+
+First, let me check if there's an existing `run_log` directory:
+
+Now let me implement all the changes. I'll start with the new modules, then update existing filesNow I'll create all the new files and update existing ones:
+
+Let me create the `models/` directory referenced in run.sh and do a final checkLet me verify the final content of all modified files:
+
+Let me verify that README.md and baseline.md were untouched所有修改已完成，README.md 和 baseline.md 未被修改。以下是完整的变更总结：
+
+---
+
+## 变更总结
+
+### 新增文件
+
+| 文件 | 说明 |
+|------|------|
+| **`src/data/__init__.py`** | 数据加载模块入口 |
+| **`src/data/loader.py`** | MNIST 数据加载器，支持 numpy 和 PyTorch Tensor 两种格式 |
+| **`src/models/lenet.py`** | **LeNet-5 CNN 模型 + 分类器封装** |
+| **`run_log/run.sh`** | 训练/验证/测试 shell 运行脚本 |
+| **`models/`** | 模型保存目录 |
+
+### 修改文件
+
+| 文件 | 变更内容 |
+|------|----------|
+| **`src/models/__init__.py`** | 新增导出 `LeNet5`、`LeNet5Classifier` |
+| **`configs/config.yaml`** | 新增 CNN 超参数（learning_rate, batch_size, num_epochs, device） |
+| **`requirements.txt`** | 新增 `torch>=1.12.0`、`pyyaml>=5.4.0` |
+| **`train.py`** | 完全重构：支持 `--model` 参数选择 Random Forest 或 LeNet-5 CNN，支持 `--epochs`/`--batch_size`/`--lr`/`--device`/`--save_model` |
+
+### 改进方案核心要点（LeNet-5 CNN + GPU）
+
+1. **LeNet-5 架构**：`Conv2d(1→6→16→120) → Linear(120→84→10)`，使用 `tanh` 激活 + `AvgPool2d`
+2. **CUDA 自动检测**：优先使用 GPU，自动 fallback 到 CPU
+3. **DataLoader 批量训练**：支持 pin_memory 加速 GPU 传输
+4. **训练信息丰富**：每 2 个 epoch 输出 Loss / Train Acc / Val Acc / 耗时
+5. **模型保存/加载**：支持保存 `.pth` 权重文件
+6. **预期准确率**：~99.2%（相比 baseline 的 96.36%）
